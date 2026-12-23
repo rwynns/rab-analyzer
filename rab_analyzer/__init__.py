@@ -1,9 +1,10 @@
 from pathlib import Path
 
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 
+from .data_views import local_number, read_data_views
 from .dataset import prepare_dataset
-from .db import close_db
+from .db import close_db, get_db
 
 
 def create_app(config=None):
@@ -17,9 +18,14 @@ def create_app(config=None):
 
     app.teardown_appcontext(close_db)
     app.cli.add_command(prepare_dataset)
+    app.add_template_filter(local_number)
 
     @app.get("/")
     def index():
-        return render_template("index.html")
+        view = request.args.get("view", "dataset")
+        if view not in {"dataset", "preprocessing", "transaksi"}:
+            view = "dataset"
+        data = read_data_views(get_db(), request.args.get("doc"), request.args.get("group"))
+        return render_template("index.html", initial_view=view, **data)
 
     return app

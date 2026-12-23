@@ -1,0 +1,139 @@
+{% macro source_location(row) -%}
+  {% if row.sheet %}{{ row.sheet }} · baris {{ row.sheet_row }}{% if row.name_cell %} ({{ row.name_cell }}){% endif %}
+  {% else %}Hlm. {{ row.page }} · item {{ row.item_number }}{% endif %}
+{%- endmacro %}
+
+{% macro document_filter(view, all_documents=false) %}
+  <form class="panel filter-panel controls" action="{{ url_for('index', _anchor=view) }}" method="get">
+    <input type="hidden" name="view" value="{{ view }}">
+    <label>Dokumen
+      <select name="doc" {% if not all_documents %}required{% endif %}>
+        <option value="">{{ 'Semua dokumen' if all_documents else 'Pilih dokumen' }}</option>
+        {% for source in documents %}
+          <option value="{{ source.document_id }}"{% if document and document.document_id == source.document_id %} selected{% endif %}>{{ source.title }} · {{ origins[source.origin] }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="button primary">Tampilkan</button>
+  </form>
+{% endmacro %}
+
+{% if not documents %}
+  <div class="notice">
+    Dataset belum disiapkan. Jalankan perintah berikut dari folder proyek, lalu muat ulang halaman.
+    <p><code>.\.venv\Scripts\python.exe -m flask --app rab_analyzer prepare-dataset</code></p>
+  </div>
+{% elif id == 'dataset' %}
+  <section class="panel">
+    <div class="table-toolbar">
+      <div><h2>Dokumen sumber</h2><p id="dataset-count" aria-live="polite">{{ documents|length }} dokumen</p></div>
+      <div class="controls">
+        <label>Cari dokumen <input id="document-search" type="search" placeholder="Nama kegiatan atau berkas"></label>
+        <label>Asal dokumen
+          <select id="document-filter">
+            <option value="">Semua dokumen</option>
+            {% for origin, label in origins.items() %}<option value="{{ origin }}">{{ label }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Daftar dokumen sumber">
+      <table class="dataset-table" id="documents">
+        {{ table_head(['Nama kegiatan', 'Kategori', 'Berkas sumber', 'Asal', 'Pengeluaran tercatat (Rp)']) }}
+        <tbody>
+        {% for source in documents %}
+          <tr data-document="{{ source.origin }}">
+            <th scope="row"><a href="{{ url_for('index', doc=source.document_id, _anchor='rincian-dokumen') }}">{{ source.title }}</a></th>
+            <td>{{ source.category }}</td>
+            <td class="source-cell"><span>{{ source.filename }}</span></td>
+            <td>{{ origins[source.origin] }}</td>
+            <td class="amount">{{ source.total|local_number }}</td>
+          </tr>
+        {% endfor %}
+          <tr id="documents-empty" hidden><td colspan="5" class="empty">Tidak ada dokumen yang cocok.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% if document %}
+    <section class="panel data-detail" id="rincian-dokumen">
+      <div class="table-toolbar">
+        <div><h2>{{ document.title }}</h2><p>{{ document.source_path }} · {{ expense_rows|length }} baris</p></div>
+        <a href="{{ url_for('index', doc=document.document_id, view='preprocessing', _anchor='preprocessing') }}">Lihat preprocessing</a>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Rincian biaya dokumen">
+        <table>
+          {{ table_head(['Kelompok', 'Nama item', 'Volume', 'Satuan', 'Harga satuan (Rp)', 'Total (Rp)', 'Lokasi sumber']) }}
+          <tbody>
+          {% for row in expense_rows %}
+            <tr><td>{{ row.group_label }}</td><th scope="row">{{ row.item_name }}</th>
+              <td>{{ row.quantity|local_number }}</td><td>{{ row.unit or '—' }}</td>
+              <td>{{ row.unit_price|local_number }}</td><td>{{ row.total|local_number }}</td>
+              <td>{{ source_location(row) }}</td></tr>
+          {% else %}
+            <tr><td class="empty" colspan="7">Tidak ada rincian biaya untuk pilihan ini.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+{% elif id == 'preprocessing' %}
+  {{ document_filter(id) }}
+  {% if document %}
+    <section class="panel">
+      <div class="table-toolbar">
+        <div>
+          <h2>{{ document.title }}</h2>
+          <p>{{ preprocessing_rows|length }} baris{% if selected_group %} · Kelompok {{ selected_group }}{% endif %}</p>
+        </div>
+        <a href="{{ url_for('index', doc=document.document_id, view='transaksi', _anchor='transaksi') }}">Lihat transaksi</a>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Hasil preprocessing">
+        <table>
+          {{ table_head(['Nama asli', 'Nama setelah dibersihkan', 'Kelompok', 'Status', 'Lokasi sumber']) }}
+          <tbody>
+          {% for row in preprocessing_rows %}
+            <tr><th scope="row">{{ row.item_name or '—' }}</th><td>{{ row.normalized_name or '—' }}</td>
+              <td>{{ row.display_label }}</td>
+              <td>{{ statuses[row.status] }}{% if row.reason %}<br><small>{{ reasons.get(row.reason, row.reason) }}</small>{% endif %}</td>
+              <td>{{ source_location(row) }}</td></tr>
+          {% else %}
+            <tr><td class="empty" colspan="5">Tidak ada baris untuk pilihan ini.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% else %}
+    <p class="notice">Pilih dokumen untuk melihat hasil pembersihan item.</p>
+  {% endif %}
+{% elif id == 'transaksi' %}
+  {{ document_filter(id, true) }}
+  {% for origin, items in transactions.items() %}
+    {% if not document or document.origin == origin %}
+      <section class="panel data-detail">
+        <div class="table-toolbar"><div><h2>{{ origins[origin] }}</h2><p>{{ items|length }} transaksi</p></div></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Transaksi {{ origins[origin] }}">
+          <table>
+            {{ table_head(['Dokumen', 'Kelompok', 'Item unik', 'Sumber']) }}
+            <tbody>
+            {% for transaction in items %}
+              <tr>
+                <td>{{ transaction.document_id }}</td>
+                <th scope="row">{{ transaction.group_label }} <small>({{ transaction.group_id }})</small></th>
+                <td><details><summary>{{ transaction.items|length }} item</summary>
+                  <ul class="transaction-items">{% for item in transaction.items %}<li>{{ item }}</li>{% endfor %}</ul>
+                </details></td>
+                <td><a href="{{ url_for('index', doc=transaction.document_id, group=transaction.group_id, view='preprocessing', _anchor='preprocessing') }}">Lihat baris sumber<span class="visually-hidden"> {{ transaction.document_id }} {{ transaction.group_id }}</span></a></td>
+              </tr>
+            {% else %}
+              <tr><td class="empty" colspan="4">Tidak ada transaksi untuk pilihan ini.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+  {% endfor %}
+{% endif %}

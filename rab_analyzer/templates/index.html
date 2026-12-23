@@ -5,35 +5,11 @@
   ('dataset', 'Dataset RAB', 'Dataset RAB'),
   ('preprocessing', 'Preprocessing', 'Preprocessing Data'),
   ('transaksi', 'Transaksi', 'Pembentukan Transaksi'),
-  ('sintetis', 'Data Sintetis', 'Data Sintetis'),
   ('fp-growth', 'FP-Growth', 'Frequent Itemset'),
   ('asosiasi', 'Aturan Asosiasi', 'Aturan Asosiasi'),
   ('perbandingan', 'Perbandingan', 'Perbandingan Skenario'),
-  ('pengaturan', 'Pengaturan', 'Pengaturan')
-] %}
-{% set documents = [
-  ('Battle of Bengawan (BOB)', 'Tinju', 'BOB.xlsx', 'PROPOSAL GMEET', false),
-  ('BNG Promotions', 'Tinju', 'BNG.xlsx', 'Pengeluaran & Fighter Fee', false),
-  ('Boyolali Wani Gelut (BWG)', 'Tinju', 'BWG.xlsx', 'RAB dan perlengkapan', false),
-  ('Warga Fight Night 1', 'Tinju', 'RAB Warga Fight Night', 'PDF', false),
-  ('Bandung Tech Summit & Hackathon 2026', 'Konferensi', 'RAB Conference & Hackathon', 'PDF', false),
-  ('Professional Boxing Championship', 'Tinju', 'RAB Professional Boxing', 'PDF', false),
-  ('Amateur Boxing & Exhibition Fight Night', 'Tinju', 'RAB Amateur & Exhibition Boxing', 'PDF', false),
-  ('Kejuaraan Tinju Amatir Pelajar SMA/SMK Kota Madiun 2026', 'Tinju', 'RAB Kejuaraan Tinju Madiun', 'PDF', false),
-  ('Kejuaraan Tinju Amatir Pelajar Semarang', 'Tinju', 'RAB Kejuaraan Tinju Semarang', 'PDF', false),
-  ('Bandung Fun Run 5K', 'Lari', 'RAB 01 Fun Run', 'PDF', true),
-  ('Gowes Charity Ride', 'Bersepeda', 'RAB 02 Charity Ride', 'PDF', true),
-  ('Turnamen Futsal Antar-Kampus', 'Futsal', 'RAB 03 Turnamen Futsal', 'PDF', true),
-  ('Open Badminton Championship', 'Bulu tangkis', 'RAB 04 Open Badminton', 'PDF', true),
-  ('Liga Basket 3x3 Pelajar', 'Bola basket', 'RAB 05 Liga Basket 3x3', 'PDF', true)
 ] %}
 {% set scenarios = [('sumber', 'Data sumber'), ('gabungan', 'Data sumber + transaksi sintetis')] %}
-{% set baskets = [
-  ('BWG', 'Konsumsi', 'T001', ['Air Mineral 200ml', 'Air Mineral 600ml', 'Makan H-1', 'Makan Hari-H', 'Makan Tamu']),
-  ('BWG', 'Perlengkapan', 'T002', ['Glove', 'Headguard', 'Shinguard', 'Plaster', 'Handuk']),
-  ('BOB', 'Produksi', 'T003', ['Sound System', 'Lighting', 'Meja']),
-  ('BNG', 'Konsumsi', 'T004', ['Air Mineral 600ml', 'Makan Hari-H'])
-] %}
 {% set itemsets = [
   (['Air Mineral 600ml'], 50, 2, 62.5, 5),
   (['Makan Hari-H'], 50, 2, 62.5, 5),
@@ -70,7 +46,7 @@
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-penelitian">Menu</button>
     <nav id="menu-penelitian" class="navigation" aria-label="Navigasi penelitian">
       {% for id, label, title in screens %}
-        <a href="#{{ id }}" data-screen="{{ id }}"{% if id == 'dataset' %} aria-current="page"{% endif %}>{{ label }}</a>
+        <a href="#{{ id }}" data-screen="{{ id }}"{% if id == initial_view %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
     <div class="sidebar-note"><span></span> Pratinjau penelitian</div>
@@ -80,152 +56,38 @@
     <header class="topbar">
       <span>Ruang penelitian</span>
       <span class="topbar-current" data-current>Dataset RAB</span>
-      <span class="demo-tag">Mode demo</span>
     </header>
     <main id="konten" tabindex="-1" class="workspace-content">
-      <noscript><p class="notice">Aktifkan JavaScript untuk membuka layar lain dan mencoba kontrol demo.</p></noscript>
+      <noscript><p class="notice">Aktifkan JavaScript untuk berpindah lewat menu dan mencoba filter demo.</p></noscript>
       {% for id, label, title in screens %}
-      <section class="screen" id="{{ id }}" data-view data-title="{{ title }}"{% if id != 'dataset' %} hidden{% endif %} aria-labelledby="{{ id }}-title">
+      <section class="screen" id="{{ id }}" data-view data-title="{{ title }}"{% if id != initial_view %} hidden{% endif %} aria-labelledby="{{ id }}-title">
         <div class="page-heading">
           <div>
             <h1 id="{{ id }}-title" tabindex="-1">{{ title }}</h1>
-            {% if id == 'dataset' %}<p>Telusuri dokumen Rencana Anggaran Biaya yang menjadi sumber penelitian.</p>
-            {% elif id == 'dashboard' %}<p>Telusuri bagaimana item pengeluaran dalam dokumen RAB membentuk pola asosiasi dengan FP-Growth.</p>
-            {% elif id == 'preprocessing' %}<p>Lihat bagaimana baris pengeluaran dibersihkan dan nama item diseragamkan sebelum membentuk transaksi.</p>
-            {% elif id == 'transaksi' %}<p>Satu kelompok pengeluaran dalam satu dokumen RAB membentuk satu transaksi.</p>
-            {% elif id == 'sintetis' %}<p>Contoh transaksi tambahan untuk mengamati perubahan pola pada skenario gabungan.</p>
-            {% elif id == 'fp-growth' %}<p>Kombinasi item pengeluaran yang muncul bersama dan memenuhi minimum support.</p>
+            {% if id == 'dataset' %}<p>Telusuri dokumen RAB yang menjadi sumber penelitian.</p>
+            {% elif id == 'preprocessing' %}<p>Lihat nama item sebelum dan sesudah dibersihkan.</p>
+            {% elif id == 'transaksi' %}<p>Satu kelompok pengeluaran dalam satu dokumen membentuk satu transaksi.</p>
+            {% elif id == 'fp-growth' %}<p>Kombinasi item pengeluaran yang memenuhi minimum support.</p>
             {% elif id == 'asosiasi' %}<p>Telusuri hubungan antaritem pengeluaran melalui support, confidence, dan lift.</p>
-            {% elif id == 'perbandingan' %}<p>Bandingkan hasil data sumber dan data gabungan menggunakan ambang analisis yang sama.</p>
-            {% else %}<p>Atur nilai awal yang digunakan pada filter analisis di sesi demo ini.</p>{% endif %}
+            {% elif id == 'perbandingan' %}<p>Lihat contoh perbandingan hasil dengan ambang analisis yang sama.</p>
+            {% endif %}
           </div>
-          {% if id == 'dataset' %}<button type="button" class="button primary" id="add-document" aria-expanded="false" aria-controls="document-form"><span class="plus" aria-hidden="true"></span>Tambah Dataset</button>{% endif %}
         </div>
 
-        {% if id == 'dataset' %}
-        <form id="document-form" class="panel form-panel" hidden>
-          <div><h2>Tambah dokumen demo</h2><p>Pilihan berkas hanya menambahkan nama dokumen ke daftar selama halaman ini terbuka.</p></div>
-          <div class="controls">
-            <label>Nama kegiatan<input name="event" required maxlength="120"></label>
-            <label>Jenis kegiatan<input name="category" required maxlength="40"></label>
-            <label>Dokumen PDF atau XLSX<input name="file" type="file" accept=".pdf,.xlsx" required></label>
-            <button class="button primary">Tambahkan ke daftar</button>
-          </div>
-          <p id="document-feedback" role="status"></p>
-        </form>
-        <div class="panel">
-          <div class="table-toolbar">
-            <div><h2>Dokumen sumber</h2><p id="dataset-count" role="status">{{ documents|length }} dokumen</p></div>
-            <div class="controls dataset-controls">
-              <label class="search-field"><span class="visually-hidden">Cari dokumen</span><input type="search" id="document-search" placeholder="Cari dokumen…"></label>
-              <label><span class="visually-hidden">Jenis dokumen</span><select id="document-filter"><option value="">Semua dokumen</option><option value="sumber">Dokumen kegiatan</option><option value="simulasi">Dokumen simulasi</option><option value="demo" hidden>Tambahan demo</option></select></label>
-            </div>
-          </div>
-          <p class="table-hint">Geser tabel untuk melihat kolom lainnya.</p>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Daftar dokumen sumber">
-            <table class="dataset-table">
-              {{ table_head(['No.', 'Nama kegiatan', 'Jenis kegiatan', 'Sumber dokumen', 'Total anggaran']) }}
-              <tbody id="documents">
-                {% for name, kind, source, detail, simulated in documents %}
-                <tr data-document="{{ 'simulasi' if simulated else 'sumber' }}">
-                  <td class="row-number">{{ loop.index }}</td>
-                  <th scope="row">{{ name }}</th>
-                  <td>{{ kind }}</td>
-                  <td class="source-cell"><span>{{ source }}</span><small>{{ detail }}{% if simulated %} · Simulasi{% endif %}</small></td>
-                  <td class="amount"><span aria-label="Total anggaran belum tersedia">—</span></td>
-                </tr>
-                {% endfor %}
-                <tr id="documents-empty" hidden><td class="empty" colspan="5">Tidak ada dokumen yang cocok. Ubah kata kunci atau jenis dokumen.</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="table-footer">Sumber daftar dokumen mengikuti proposal penelitian.</div>
-        </div>
+        {% if id in ['dataset', 'preprocessing', 'transaksi'] %}
+        {% include 'data_panels.html' %}
 
         {% elif id == 'dashboard' %}
-        <div class="panel overview">
+        <section class="panel overview">
           <h2>Alur analisis</h2>
           <ol>
-            <li><a href="#dataset">Periksa dataset RAB</a><p>Telusuri 14 dokumen sumber dan identifikasi dokumen simulasi.</p></li>
-            <li><a href="#preprocessing">Tinjau preprocessing</a><p>Bandingkan penamaan item dan kelompok sebelum serta sesudah dibersihkan.</p></li>
-            <li><a href="#transaksi">Lihat pembentukan transaksi</a><p>Periksa item yang membentuk setiap kelompok pengeluaran.</p></li>
-            <li><a href="#sintetis">Tinjau data sintetis</a><p>Kenali contoh transaksi tambahan dan aturan pembentukannya.</p></li>
-            <li><a href="#fp-growth">Jelajahi frequent itemset</a> dan <a href="#asosiasi">aturan asosiasi</a><p>Lihat contoh support, confidence, dan lift.</p></li>
-            <li><a href="#perbandingan">Bandingkan skenario</a><p>Amati perubahan saat transaksi sintetis ditambahkan.</p></li>
+            <li><a href="#dataset">Periksa dataset RAB</a></li>
+            <li><a href="#preprocessing">Tinjau preprocessing</a></li>
+            <li><a href="#transaksi">Lihat pembentukan transaksi RAB Asli dan RAB Sintetis</a></li>
+            <li><a href="#fp-growth">Jelajahi frequent itemset</a> dan <a href="#asosiasi">aturan asosiasi</a></li>
+            <li><a href="#perbandingan">Bandingkan skenario</a></li>
           </ol>
-        </div>
-
-        {% elif id == 'preprocessing' %}
-        <ol class="process-steps" aria-label="Tahapan preprocessing">
-          {% for step in ['Seleksi data', 'Hapus data tidak terpakai', 'Standarisasi nama item', 'Standarisasi kelompok', 'Hapus duplikasi'] %}
-          <li><span aria-hidden="true">{{ loop.index }}</span>{{ step }}</li>
-          {% endfor %}
-        </ol>
-        <div class="split">
-          {% set before = [
-            ('T-Shirt panitia', 'Konsumsi', '50', 'Pcs', '75.000'),
-            ('Tshirt Panitia', 'Konsumsi', '50', 'Pcs', '75.000'),
-            ('Sound system', 'Produksi', '1', 'Paket', '3.500.000'),
-            ('Lighting', 'Produksi', '1', 'Paket', '2.250.000'),
-            ('Subtotal', '—', '—', '—', '—')
-          ] %}
-          {% set after = [
-            ('T-Shirt Panitia', 'Konsumsi', '50', 'Pcs', '75.000'),
-            ('Sound System', 'Produksi', '1', 'Paket', '3.500.000'),
-            ('Lighting', 'Produksi', '1', 'Paket', '2.250.000')
-          ] %}
-          {% for heading, rows in [('Sebelum preprocessing', before), ('Setelah preprocessing', after)] %}
-          <section class="panel">
-            <h2 class="panel-heading">{{ heading }}</h2>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="{{ heading }}">
-              <table>{{ table_head(['Nama item', 'Kelompok', 'Jumlah', 'Satuan', 'Harga (Rp)']) }}
-                <tbody>{% for row in rows %}<tr><th scope="row">{{ row[0] }}</th>{% for value in row[1:] %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
-              </table>
-            </div>
-          </section>
-          {% endfor %}
-        </div>
-        <p class="notice">Pada contoh ini, dua penulisan T-Shirt Panitia disatukan dan baris subtotal dikeluarkan.</p>
-
-        {% elif id == 'transaksi' %}
-        <div class="panel controls filter-panel">
-          <label>Pilih dataset<select id="transaction-document"><option value="BWG">Boyolali Wani Gelut (BWG)</option><option value="BOB">Battle of Bengawan (BOB)</option><option value="BNG">BNG Promotions</option></select></label>
-          <label>Pilih kelompok<select id="transaction-group">
-            {% for doc, group, code, items in baskets %}<option value="{{ code }}" data-doc="{{ doc }}"{% if doc != 'BWG' %} hidden disabled{% endif %}>{{ group }}</option>{% endfor %}
-          </select></label>
-        </div>
-        <div class="transaction-layout">
-          {% for doc, group, code, items in baskets %}
-          <div class="transaction-example" data-transaction="{{ code }}"{% if not loop.first %} hidden{% endif %}>
-            <section class="panel list-panel"><h2>Kelompok pengeluaran</h2><p>{{ group }} · {{ doc }}</p><ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul></section>
-            <section class="panel list-panel"><h2>Transaksi {{ code }}</h2><p>{{ items|length }} item unik</p><ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul></section>
-          </div>
-          {% endfor %}
-          <section class="panel">
-            <h2 class="panel-heading">Daftar transaksi demo</h2>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Daftar transaksi demo">
-              <table>{{ table_head(['ID transaksi', 'Kelompok', 'Jumlah item']) }}
-                <tbody>{% for doc, group, code, items in baskets %}<tr data-basket-doc="{{ doc }}"{% if doc != 'BWG' %} hidden{% endif %}><th scope="row">{{ code }}</th><td>{{ group }}</td><td>{{ items|length }}</td></tr>{% endfor %}</tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-
-        {% elif id == 'sintetis' %}
-        <section class="panel">
-          <h2 class="panel-heading">Contoh transaksi sintetis</h2>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Contoh transaksi sintetis">
-            <table>{{ table_head(['ID sintetis', 'Kelompok', 'Item', 'Dasar pembentukan']) }}
-              <tbody>
-                <tr><th scope="row">S001</th><td>Konsumsi</td><td>Air Mineral 600ml, Makan Hari-H, Makan Tamu</td><td>Konsumsi peserta dan tamu</td></tr>
-                <tr><th scope="row">S002</th><td>Konsumsi</td><td>Air Mineral 600ml, Makan Hari-H, Makan H-1</td><td>Konsumsi persiapan dan pelaksanaan</td></tr>
-                <tr><th scope="row">S003</th><td>Konsumsi</td><td>Air Mineral 600ml, Makan Tamu</td><td>Konsumsi tamu</td></tr>
-                <tr><th scope="row">S004</th><td>Produksi</td><td>Lighting, Sound System</td><td>Kebutuhan produksi panggung</td></tr>
-              </tbody>
-            </table>
-          </div>
         </section>
-        <p class="notice">Transaksi sintetis menggunakan ID berawalan S dan hanya muncul pada skenario gabungan.</p>
 
         {% elif id in ['fp-growth', 'asosiasi'] %}
         {% set is_rule = id == 'asosiasi' %}
@@ -269,7 +131,7 @@
           <div class="table-scroll" tabindex="0" role="region" aria-label="Perbandingan skenario penelitian">
             <table class="comparison-table">{{ table_head(['Ukuran', 'Data sumber', 'Data gabungan']) }}
               <tbody>
-                <tr><th scope="row">Transaksi demo</th><td>{{ baskets|length }}</td><td>{{ baskets|length + 4 }}</td></tr>
+                <tr><th scope="row">Transaksi demo</th><td>4</td><td>8</td></tr>
                 <tr><th scope="row">Contoh itemset</th><td data-compare="source-itemsets">5</td><td data-compare="combined-itemsets">5</td></tr>
                 <tr><th scope="row">Contoh aturan yang memenuhi ambang</th><td data-compare="source-rules">4</td><td data-compare="combined-rules">4</td></tr>
                 <tr><th scope="row">Support · Air Mineral 600ml → Makan Hari-H</th><td data-compare="source-support">50%</td><td data-compare="combined-support">50%</td></tr>
@@ -281,12 +143,6 @@
           <div class="table-footer" id="comparison-thresholds">Ambang demo sama untuk kedua skenario · Support 5% · Confidence 60%</div>
         </section>
 
-        {% elif id == 'pengaturan' %}
-        <form class="panel form-panel" id="settings-form">
-          <h2>Parameter analisis demo</h2>
-          <div class="controls">{{ threshold('Minimum support (%)', 'support', 5) }}{{ threshold('Minimum confidence (%)', 'confidence', 60) }}<button class="button primary">Terapkan parameter</button></div>
-          <p id="settings-feedback" role="status">Parameter ini juga digunakan untuk membandingkan kedua skenario.</p>
-        </form>
         {% endif %}
       </section>
       {% endfor %}

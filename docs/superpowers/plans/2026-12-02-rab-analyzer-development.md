@@ -155,9 +155,9 @@ Pada uji eksplorasi dengan minimum support 5%, minimum confidence 60%, dan lift 
 
 **Hasil.** Halaman Dataset, Preprocessing, dan Pembentukan Transaksi membaca data dari backend Flask/Jinja. Gunakan layout dan gaya demo yang sudah ada.
 
-- [ ] Buat halaman Dataset yang menampilkan asal dokumen, kategori event, dan rincian biaya yang bisa dilacak. Ganti aksi tambah dokumen demo dengan petunjuk impor lokal.
-- [ ] Tampilkan nama sebelum dan sesudah pembersihan, pengecualian baris, serta isi transaksi per kelompok. Tampilkan RAB Asli dan RAB Sintetis di Pembentukan Transaksi. Hapus tab Data Sintetis dan Pengaturan.
-- [ ] Tambahkan uji halaman dengan database uji berisi data yang diketahui. Uji juga database baru dan pastikan pengguna melihat petunjuk persiapan dataset.
+- [x] Buat halaman Dataset yang menampilkan asal dokumen, kategori event, dan rincian biaya yang bisa dilacak. Ganti aksi tambah dokumen demo dengan petunjuk impor lokal.
+- [x] Tampilkan nama sebelum dan sesudah pembersihan, pengecualian baris, serta isi transaksi per kelompok. Tampilkan RAB Asli dan RAB Sintetis di Pembentukan Transaksi. Hapus tab Data Sintetis dan Pengaturan.
+- [x] Tambahkan uji halaman dengan database uji berisi data yang diketahui. Uji juga database baru dan pastikan pengguna melihat petunjuk persiapan dataset.
 
 **Selesai saat** pengguna bisa mulai dari satu dokumen, melihat barisnya, dan mengikuti perubahan sampai menjadi satu atau beberapa transaksi. Jalankan `python -m unittest discover -s tests -p test_web.py` dan cek layar di browser.
 
