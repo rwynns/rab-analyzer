@@ -75,6 +75,34 @@ class PrepareDatasetTests(unittest.TestCase):
                 "rab-simulasi/RAB_01_FunRun_2026.pdf", 2, "5.2",
                 "SDM, KEAMANAN & PERIZINAN", "Tim medis & ambulans",
             ))
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM preprocessed_groups").fetchone(), (85,))
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM preprocessed_rows").fetchone(), (356,))
+            candidates = connection.execute(
+                """
+                SELECT r.document_id, r.sheet_row, r.item_name, p.normalized_name, p.status, p.reason
+                FROM expense_rows AS r JOIN preprocessed_rows AS p USING (document_id, row_order)
+                WHERE (r.document_id = 'BOB' AND r.sheet_row IN (22, 36, 59))
+                   OR (r.document_id = 'BWG' AND r.sheet_row IN (98, 99, 118))
+                ORDER BY r.document_id, r.sheet_row
+                """
+            ).fetchall()
+            self.assertEqual(candidates, [
+                ("BOB", 22, "STIKER SPONSOR", "stiker sponsor", "review", "zero_total_or_quantity"),
+                ("BOB", 36, "T-Shirt panitia", "t-shirt panitia", "eligible", None),
+                ("BOB", 59, "BIAYA TAK TERDUGA", "biaya tak terduga", "review", "contingency"),
+                ("BWG", 98, "Air Mineral 200ml", "air mineral 200ml", "eligible", None),
+                ("BWG", 99, "Air Mineral 600ml", "air mineral 600ml", "eligible", None),
+                ("BWG", 118, "T-Shirt Panitia", "t-shirt panitia", "eligible", None),
+            ])
+            group_labels = connection.execute(
+                """
+                SELECT g.group_id, g.group_label, p.display_label FROM expense_groups AS g
+                JOIN preprocessed_groups AS p USING (document_id, group_id)
+                WHERE g.document_id = 'BWG' AND g.group_id IN ('G', 'H') ORDER BY g.group_id
+                """
+            ).fetchall()
+            self.assertEqual(group_labels, [("G", "MARCHENDISE", "Merchandise"),
+                                            ("H", "MARCHENDISE", "Merchandise")])
 
     def test_failed_source_keeps_the_last_valid_dataset(self):
         first = self.run_import()
@@ -101,7 +129,7 @@ class PrepareDatasetTests(unittest.TestCase):
         with closing(sqlite3.connect(self.database)) as connection, connection:
             connection.execute(
                 """
-                CREATE TRIGGER fail_test_insert BEFORE INSERT ON expense_rows
+                CREATE TRIGGER fail_test_insert BEFORE INSERT ON preprocessed_rows
                 WHEN NEW.document_id = 'BWG'
                 BEGIN
                     SELECT RAISE(ABORT, 'test write failure');

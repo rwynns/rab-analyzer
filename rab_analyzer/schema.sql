@@ -36,3 +36,26 @@ CREATE TABLE IF NOT EXISTS expense_rows (
             AND page IS NOT NULL AND item_number IS NOT NULL)
     )
 ) STRICT;
+
+CREATE TABLE IF NOT EXISTS preprocessed_groups (
+    document_id TEXT NOT NULL,
+    group_id TEXT NOT NULL,
+    display_label TEXT NOT NULL,
+    PRIMARY KEY (document_id, group_id),
+    FOREIGN KEY (document_id, group_id) REFERENCES expense_groups(document_id, group_id) ON DELETE CASCADE
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS preprocessed_rows (
+    document_id TEXT NOT NULL,
+    row_order INTEGER NOT NULL,
+    normalized_name TEXT,
+    status TEXT NOT NULL,
+    reason TEXT,
+    PRIMARY KEY (document_id, row_order),
+    FOREIGN KEY (document_id, row_order) REFERENCES expense_rows(document_id, row_order) ON DELETE CASCADE,
+    CHECK (
+        (status = 'eligible' AND normalized_name IS NOT NULL AND reason IS NULL)
+        OR (status = 'review' AND normalized_name IS NOT NULL AND reason IS NOT NULL)
+        OR (status = 'excluded' AND normalized_name IS NULL AND reason IS NOT NULL)
+    )
+) STRICT;

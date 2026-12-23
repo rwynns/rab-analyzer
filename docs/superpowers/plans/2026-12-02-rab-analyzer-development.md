@@ -96,9 +96,11 @@ Impor menyimpan 14 dokumen, 85 kelompok, dan 356 kandidat pengeluaran. Lima PDF 
 
 **Hasil.** Pembersihan di `rab_analyzer/preprocessing.py` dan uji di `tests/test_preprocessing.py`. Masukkan hasilnya ke alur `prepare-dataset` bersama data sumber agar pembaruan tetap satu kesatuan.
 
-- [ ] Bersihkan spasi dan variasi ejaan. Gunakan daftar alias yang bisa diperiksa berdasarkan temuan audit. Contoh uji merangkum `T-Shirt Panitia` dan `Tshirt Panitia` sebagai satu nama serta mempertahankan `Air Mineral 200ml` dan `Air Mineral 600ml` sebagai dua item.
-- [ ] Tandai subtotal, total, baris kosong, baris yang hanya berisi nol, dan data yang dikecualikan menurut audit. Simpan alasan pengecualian serta nama asli untuk penelusuran.
-- [ ] Rapikan label kategori untuk tampilan sambil mempertahankan identitas kelompok sumber. Cocokkan tabel sebelum dan sesudah dengan contoh manual.
+- [x] Bersihkan spasi dan variasi ejaan. Gunakan daftar alias yang bisa diperiksa berdasarkan temuan audit. Contoh uji merangkum `T-Shirt Panitia` dan `Tshirt Panitia` sebagai satu nama serta mempertahankan `Air Mineral 200ml` dan `Air Mineral 600ml` sebagai dua item.
+- [x] Tandai subtotal, total, baris kosong, baris yang hanya berisi nol, dan data yang dikecualikan menurut audit. Simpan alasan pengecualian serta nama asli untuk penelusuran.
+- [x] Rapikan label kategori untuk tampilan sambil mempertahankan identitas kelompok sumber. Cocokkan tabel sebelum dan sesudah dengan contoh manual.
+
+`prepare-dataset` menyimpan hasil pembersihan bersama baris sumber dalam satu transaksi. Dari 356 kandidat, 314 berstatus `eligible` dan 42 berstatus `review`: 10 bernilai nol, 16 tanpa total, 2 pos cadangan Excel, dan 14 pasangan nama dan nominal Dekorasi BWG. Kandidat `review` menunggu keputusan penggunaan untuk transaksi. Header, subtotal, rekap dan pemisah yang sudah disaring pada tahap ekstraksi tidak menambah baris.
 
 **Selesai saat** tiap perubahan nama dan pengecualian dapat dijelaskan dari baris sumbernya. Jalankan `python -m unittest discover -s tests -p test_preprocessing.py`.
 
