@@ -2,7 +2,7 @@
 
 Demo frontend penelitian untuk mengeksplorasi pola kemunculan bersama item pengeluaran dalam dokumen RAB event menggunakan FP-Growth.
 
-> Versi ini masih berupa demo frontend. Dataset dan hasil FP-Growth yang tampil adalah ilustrasi. Dataset yang ditambahkan melalui antarmuka hanya berada di browser; aplikasi belum mengunggah atau memprosesnya di server.
+> Antarmuka masih menampilkan dataset dan hasil FP-Growth ilustratif. Impor dokumen penelitian dijalankan lewat CLI.
 
 ## Clone dan jalankan di Windows
 
@@ -23,9 +23,19 @@ python -m venv .venv
 
 Buka [http://127.0.0.1:5000](http://127.0.0.1:5000). Jika `.venv` sudah dibuat dan dependensinya terpasang, cukup jalankan perintah terakhir.
 
+## Impor dataset penelitian
+
+Jalankan perintah ini dari root proyek.
+
+```powershell
+.\.venv\Scripts\python.exe -m flask --app rab_analyzer prepare-dataset
+```
+
+Perintah mengimpor 3 Excel dan 11 PDF ke `instance/rab_analyzer.sqlite3` dan menampilkan jumlah baris per dokumen. Setelah semua sumber berhasil dibaca, perintah mengganti dataset dalam satu transaksi SQLite. Impor yang gagal mempertahankan dataset terakhir yang berhasil disimpan.
+
 ## Struktur proyek
 
 - `rab_analyzer/` berisi aplikasi Flask, koneksi SQLite, template Jinja, dan CSS.
 - `instance/` disediakan untuk database SQLite lokal dan diabaikan oleh Git.
 - `docs/Proposal.pdf` berisi proposal penelitian.
-- `data/rab-event/` dan `data/rab-simulasi/` berisi dokumen sumber penelitian; demo saat ini tidak membaca berkas tersebut saat dijalankan.
+- `data/rab-event/` memuat dokumen RAB Asli dan `data/rab-simulasi/` memuat lima PDF RAB Sintetis.

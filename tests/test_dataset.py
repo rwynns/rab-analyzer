@@ -1,0 +1,116 @@
+from contextlib import closing
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from rab_analyzer import create_app
+from rab_analyzer.dataset_pdf import PdfExpenseError, read_pdf
+
+
+class PrepareDatasetTests(unittest.TestCase):
+    def setUp(self):
+        directory = self.enterContext(TemporaryDirectory())
+        self.database = Path(directory) / "test.sqlite3"
+        self.runner = create_app({"DATABASE": self.database}).test_cli_runner()
+
+    def run_import(self):
+        return self.runner.invoke(args=["prepare-dataset"])
+
+    def snapshot(self):
+        with closing(sqlite3.connect(self.database)) as connection:
+            return tuple(connection.iterdump())
+
+    def test_import_is_repeatable_and_preserves_source_references(self):
+        result = self.run_import()
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertIn("rab-event/BOB.xlsx: 49", result.output)
+        self.assertIn("rab-simulasi/RAB_01_FunRun_2026.pdf: 20", result.output)
+        self.assertIn("Imported 14 documents, 85 groups, 356 expense rows.", result.output)
+        before = self.snapshot()
+
+        result = self.run_import()
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(self.snapshot(), before)
+
+        with closing(sqlite3.connect(self.database)) as connection:
+            origins = connection.execute(
+                """
+                SELECT d.origin, COUNT(DISTINCT d.document_id), COUNT(*)
+                FROM source_documents AS d JOIN expense_rows AS r USING (document_id)
+                GROUP BY d.origin
+                """
+            ).fetchall()
+            self.assertEqual(origins, [("rab-event", 9, 266), ("rab-simulasi", 5, 90)])
+            self.assertEqual(connection.execute("PRAGMA foreign_key_check").fetchall(), [])
+            amounts = connection.execute(
+                """
+                SELECT sheet, sheet_row, name_cell, total FROM expense_rows
+                WHERE document_id = 'BNG' AND sheet_row IN (28, 56, 61)
+                ORDER BY sheet_row
+                """
+            ).fetchall()
+            self.assertEqual(amounts, [("RAB", 28, "B28", 0), ("RAB", 56, "B56", None),
+                                       ("RAB", 61, "B61", "-")])
+            shared_source_row = connection.execute(
+                """
+                SELECT item_name FROM expense_rows
+                WHERE document_id = 'BWG' AND sheet_row = 116 ORDER BY row_order
+                """
+            ).fetchall()
+            self.assertEqual(shared_source_row, [
+                ("BPJS",), ("Master of Ceremony (MC)",), ("Sologuard",), ("Polsek",),
+            ])
+            pdf_location = connection.execute(
+                """
+                SELECT d.source_path, r.page, r.item_number, g.group_label, r.item_name
+                FROM expense_rows AS r
+                JOIN source_documents AS d USING (document_id)
+                JOIN expense_groups AS g USING (document_id, group_id)
+                WHERE r.document_id = 'RAB_01_FunRun_2026' AND r.item_number = '5.2'
+                """
+            ).fetchone()
+            self.assertEqual(pdf_location, (
+                "rab-simulasi/RAB_01_FunRun_2026.pdf", 2, "5.2",
+                "SDM, KEAMANAN & PERIZINAN", "Tim medis & ambulans",
+            ))
+
+    def test_failed_source_keeps_the_last_valid_dataset(self):
+        first = self.run_import()
+        self.assertEqual(first.exit_code, 0, first.output)
+        before = self.snapshot()
+
+        def read_with_failure(path):
+            if path.name == "RAB_05_Liga_Basket_3x3_2026.pdf":
+                raise PdfExpenseError("page 2: invalid numeric cell")
+            return read_pdf(path)
+
+        with patch("rab_analyzer.dataset.read_pdf", side_effect=read_with_failure):
+            result = self.run_import()
+        self.assertNotEqual(result.exit_code, 0)
+        self.assertIn(
+            "rab-simulasi/RAB_05_Liga_Basket_3x3_2026.pdf: page 2: invalid numeric cell",
+            result.output,
+        )
+        self.assertEqual(self.snapshot(), before)
+
+    def test_failure_during_sqlite_write_rolls_back_the_replacement(self):
+        first = self.run_import()
+        self.assertEqual(first.exit_code, 0, first.output)
+        with closing(sqlite3.connect(self.database)) as connection, connection:
+            connection.execute(
+                """
+                CREATE TRIGGER fail_test_insert BEFORE INSERT ON expense_rows
+                WHEN NEW.document_id = 'BWG'
+                BEGIN
+                    SELECT RAISE(ABORT, 'test write failure');
+                END
+                """
+            )
+        before = self.snapshot()
+
+        result = self.run_import()
+        self.assertNotEqual(result.exit_code, 0)
+        self.assertIn("SQLite import failed: test write failure", result.output)
+        self.assertEqual(self.snapshot(), before)
