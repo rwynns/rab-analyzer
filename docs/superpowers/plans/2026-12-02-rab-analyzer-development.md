@@ -108,9 +108,11 @@ Impor menyimpan 14 dokumen, 85 kelompok, dan 356 kandidat pengeluaran. Lima PDF 
 
 **Hasil.** Pembentukan transaksi di `rab_analyzer/transactions.py` dan uji di `tests/test_transactions.py`. Jadikan kumpulan transaksi sumber yang sama sebagai input analisis dan tampilan.
 
-- [ ] Kelompokkan item lolos pembersihan berdasarkan identitas dokumen dan kelompok. Ambil item unik per transaksi dan abaikan kelompok yang kosong setelah pembersihan.
-- [ ] Uji tiga kondisi penting. Item yang berulang di satu kelompok tampil sekali. Dua dokumen dengan label kategori sama menghasilkan transaksi masing-masing. Satu kelompok yang menerus di dua halaman menghasilkan satu transaksi.
-- [ ] Telusuri hasil Konsumsi dan Perlengkapan BWG ke baris sumber yang diaudit. Catat total transaksi untuk cakupan yang ditetapkan.
+- [x] Kelompokkan item lolos pembersihan berdasarkan identitas dokumen dan kelompok. Ambil item unik per transaksi dan abaikan kelompok yang kosong setelah pembersihan.
+- [x] Uji tiga kondisi penting. Item yang berulang di satu kelompok tampil sekali. Dua dokumen dengan label kategori sama menghasilkan transaksi masing-masing. Satu kelompok yang menerus di dua halaman menghasilkan satu transaksi.
+- [x] Telusuri hasil Konsumsi dan Perlengkapan BWG ke baris sumber yang diaudit. Catat total transaksi untuk cakupan yang ditetapkan.
+
+Data `eligible` menghasilkan 79 transaksi: 51 RAB Asli (`rab-event`) dan 28 RAB Sintetis (`rab-simulasi`). Enam kelompok tanpa item `eligible` tidak membentuk transaksi. Perlengkapan BWG ditelusuri ke `C87:C89` serta nama gabungan di `A90` dengan biaya pada baris 91–92. Konsumsi BWG ditelusuri ke `C98:C102`.
 
 **Selesai saat** daftar transaksi bisa dibentuk ulang dari data bersih, angkanya sesuai contoh cek manual, dan setiap transaksi masih punya asal dokumen serta kelompok. Jalankan `python -m unittest discover -s tests -p test_transactions.py`.
 

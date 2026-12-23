@@ -1,3 +1,4 @@
+from collections import Counter
 from contextlib import closing
 from pathlib import Path
 import sqlite3
@@ -7,6 +8,7 @@ from unittest.mock import patch
 
 from rab_analyzer import create_app
 from rab_analyzer.dataset_pdf import PdfExpenseError, read_pdf
+from rab_analyzer.transactions import build_transactions
 
 
 class PrepareDatasetTests(unittest.TestCase):
@@ -103,6 +105,29 @@ class PrepareDatasetTests(unittest.TestCase):
             ).fetchall()
             self.assertEqual(group_labels, [("G", "MARCHENDISE", "Merchandise"),
                                             ("H", "MARCHENDISE", "Merchandise")])
+
+            transactions = build_transactions(connection)
+            self.assertEqual(Counter(tx.origin for tx in transactions),
+                             {"rab-event": 51, "rab-simulasi": 28})
+            bwg = {tx.group_id: tx for tx in transactions if tx.document_id == "BWG"}
+            self.assertEqual(bwg["C"].items, ("glove", "handuk", "headguard", "plaster", "shinguard"))
+            self.assertEqual(bwg["D"].items,
+                             ("air mineral 200ml", "air mineral 600ml", "makan h-1", "makan hari-h", "makan tamu"))
+            sources = connection.execute(
+                """
+                SELECT r.group_id, p.normalized_name, r.name_cell, r.sheet_row
+                FROM expense_rows AS r JOIN preprocessed_rows AS p USING (document_id, row_order)
+                WHERE r.document_id = 'BWG' AND r.group_id IN ('C', 'D')
+                ORDER BY r.sheet_row
+                """
+            ).fetchall()
+            self.assertEqual(sources, [
+                ("C", "glove", "C87", 87), ("C", "headguard", "C88", 88),
+                ("C", "shinguard", "C89", 89), ("C", "plaster", "A90", 91),
+                ("C", "handuk", "A90", 92), ("D", "air mineral 200ml", "C98", 98),
+                ("D", "air mineral 600ml", "C99", 99), ("D", "makan h-1", "C100", 100),
+                ("D", "makan hari-h", "C101", 101), ("D", "makan tamu", "C102", 102),
+            ])
 
     def test_failed_source_keeps_the_last_valid_dataset(self):
         first = self.run_import()
