@@ -120,10 +120,12 @@ Data `eligible` menghasilkan 79 transaksi: 51 RAB Asli (`rab-event`) dan 28 RAB 
 
 **Hasil.** Fungsi analisis di `rab_analyzer/mining.py` dan uji di `tests/test_mining.py`. Input berupa kumpulan transaksi dan nilai ambang. Output mencakup jumlah transaksi, kombinasi, hitungan kemunculan, dan aturan berarah beserta metriknya.
 
-- [ ] Buat uji dengan transaksi `{A, B}, {A, B}, {A}, {C}`. Pasangan A dan B memiliki support 50%. Aturan A → B memiliki confidence sekitar 66,67% dan lift sekitar 1,33. Arah B → A memiliki confidence 100% dan lift sekitar 1,33.
-- [ ] Ubah transaksi menjadi matriks ada atau tidak ada, lalu jalankan FP-Growth memakai dependensi mlxtend. Bentuk aturan dengan support, confidence, dan lift. Terapkan ambang lengkap sebelum pembulatan tampilan.
-- [ ] Uji masukan kosong, hasil tanpa aturan, nilai batas yang tepat, dan parameter tidak valid. Terima minimum support di atas 0% sampai 100% dan confidence dari 0% sampai 100%.
-- [ ] Jalankan pada transaksi sumber dan periksa beberapa angka dengan menghitung keranjang terkait secara manual.
+- [x] Buat uji dengan transaksi `{A, B}, {A, B}, {A}, {C}`. Pasangan A dan B memiliki support 50%. Aturan A → B memiliki confidence sekitar 66,67% dan lift sekitar 1,33. Arah B → A memiliki confidence 100% dan lift sekitar 1,33.
+- [x] Ubah transaksi menjadi matriks ada atau tidak ada, lalu jalankan FP-Growth memakai dependensi mlxtend. Bentuk aturan dengan support, confidence, dan lift. Terapkan ambang lengkap sebelum pembulatan tampilan.
+- [x] Uji masukan kosong, hasil tanpa aturan, nilai batas yang tepat, dan parameter tidak valid. Terima minimum support di atas 0% sampai 100% dan confidence dari 0% sampai 100%.
+- [x] Jalankan pada transaksi sumber dan periksa beberapa angka dengan menghitung keranjang terkait secara manual.
+
+Dalam cek eksplorasi dengan minimum support 3% dan confidence 60%, pasangan fotografer dan videografer muncul bersama di BNG `B16` dan BWG `H`. Fotografer juga muncul sendiri di BOB `B21`. Aturan fotografer → videografer menghasilkan support `2/51` (3,92%), confidence `2/3` (66,67%) dan lift 17. Pada RAB Sintetis, digital ads campaign → tim foto & video dokumentasi muncul bersama pada 4 dari 28 transaksi. Dokumentasi juga muncul sendiri di Badminton. Support `4/28` (14,29%), confidence `4/4` (100%) dan lift `28/5` (5,6).
 
 **Selesai saat** hasil analisis cocok dengan hitungan tangan dan dapat dijalankan tanpa bergantung pada halaman website. Jalankan `python -m unittest discover -s tests -p test_mining.py`.
 
