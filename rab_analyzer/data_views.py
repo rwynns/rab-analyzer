@@ -43,7 +43,7 @@ def read_data_views(connection, document_id, group_id):
     context = {
         "documents": [], "document": None, "expense_rows": [], "transactions": {},
         "origins": ORIGINS, "statuses": STATUSES, "reasons": REASONS,
-        "selected_group": None, "preprocessing_rows": [],
+        "selected_group": None, "preprocessing_rows": [], "all_transactions": [],
     }
     # Keep the three views on the same dataset even if an import commits mid-request.
     with connection:
@@ -72,7 +72,8 @@ def read_data_views(connection, document_id, group_id):
         context["documents"] = list(documents.values())
         context["document"] = document
         context["transactions"] = {origin: [] for origin in ORIGINS}
-        for transaction in build_transactions(connection):
+        context["all_transactions"] = build_transactions(connection)
+        for transaction in context["all_transactions"]:
             if document is None or transaction.document_id == document_id:
                 context["transactions"][transaction.origin].append(transaction)
 

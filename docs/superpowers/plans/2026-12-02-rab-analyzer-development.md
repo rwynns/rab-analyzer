@@ -165,9 +165,9 @@ Pada uji eksplorasi dengan minimum support 5%, minimum confidence 60%, dan lift 
 
 **Hasil.** Layar Frequent Itemset, Aturan Asosiasi, dan Perbandingan memakai fungsi analisis RAB-07 dan RAB-09. Hapus angka dan filter demo yang sudah digantikan.
 
-- [ ] Sambungkan pilihan skenario dan input ambang ke backend. Gunakan angka persentase di form dan konversi sekali ke pecahan untuk analisis.
-- [ ] Tampilkan konfigurasi, jumlah transaksi, tabel frequent itemset, aturan, perubahan pola, support, confidence, dan lift. Tampilkan panah A → B di Aturan Asosiasi dan kolom RAB Asli serta RAB Sintetis di Perbandingan. Buat pesan yang jelas untuk parameter di luar rentang, dataset belum siap, dan hasil yang kosong.
-- [ ] Uji perubahan ambang memakai transaksi kecil dengan hasil yang diketahui. Cocokkan tabel web dengan output backend dan cek kontrol lewat browser desktop dan mobile.
+- [x] Sambungkan pilihan skenario dan input ambang ke backend. Gunakan angka persentase di form dan konversi sekali ke pecahan untuk analisis.
+- [x] Tampilkan konfigurasi, jumlah transaksi, tabel frequent itemset, aturan, perubahan pola, support, confidence, dan lift. Tampilkan panah A → B di Aturan Asosiasi dan kolom RAB Asli serta RAB Sintetis di Perbandingan. Buat pesan yang jelas untuk parameter di luar rentang, dataset belum siap, dan hasil yang kosong.
+- [x] Uji perubahan ambang memakai transaksi kecil dengan hasil yang diketahui. Cocokkan tabel web dengan output backend dan cek kontrol lewat browser desktop dan viewport 390 px.
 
 **Selesai saat** perubahan parameter benar-benar menghitung ulang hasil, dan halaman perbandingan memakai pengaturan yang sama untuk dua skenario. Jalankan `python -m unittest discover -s tests -p test_web.py`.
 

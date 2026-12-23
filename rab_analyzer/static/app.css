@@ -239,6 +239,7 @@ select { padding-right: 1.6rem; }
 .notice { margin-top: 1rem; padding: .85rem 1rem; border: 1px solid #c5dce9; border-radius: 8px; background: var(--wash); color: #29485f; }
 .notice code { overflow-wrap: anywhere; }
 .data-detail { margin-top: 1rem; scroll-margin-top: 12rem; }
+.scenario-table { min-width: 42rem; }
 .transaction-items { margin: .4rem 0 0; padding-left: 1.25rem; }
 .controls select { max-width: min(100%, 42rem); }
 .split, .transaction-layout, .transaction-example { display: grid; gap: 1rem; align-items: start; }

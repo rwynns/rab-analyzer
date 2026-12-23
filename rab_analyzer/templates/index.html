@@ -9,33 +9,8 @@
   ('asosiasi', 'Aturan Asosiasi', 'Aturan Asosiasi'),
   ('perbandingan', 'Perbandingan', 'Perbandingan Skenario'),
 ] %}
-{% set scenarios = [('sumber', 'Data sumber'), ('gabungan', 'Data sumber + transaksi sintetis')] %}
-{% set itemsets = [
-  (['Air Mineral 600ml'], 50, 2, 62.5, 5),
-  (['Makan Hari-H'], 50, 2, 62.5, 5),
-  (['Air Mineral 600ml', 'Makan Hari-H'], 50, 2, 50, 4),
-  (['Sound System', 'Lighting'], 25, 1, 25, 2),
-  (['Glove', 'Headguard'], 25, 1, 12.5, 1)
-] %}
-{% set rules = [
-  ('Air Mineral 600ml', 'Makan Hari-H', 50, 100, 2, 50, 80, 1.28),
-  ('Makan Hari-H', 'Air Mineral 600ml', 50, 100, 2, 50, 80, 1.28),
-  ('Sound System', 'Lighting', 25, 100, 4, 25, 100, 4),
-  ('Glove', 'Headguard', 25, 100, 4, 12.5, 100, 8)
-] %}
-
 {% macro table_head(columns) %}
   <thead><tr>{% for label in columns %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
-{% endmacro %}
-
-{% macro scenario_select() %}
-  <label>Skenario <select name="scenario">
-    {% for value, label in scenarios %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
-  </select></label>
-{% endmacro %}
-
-{% macro threshold(label, name, value) %}
-  <label>{{ label }}<input type="number" name="{{ name }}" min="0" max="100" step="0.1" value="{{ value }}" required></label>
 {% endmacro %}
 
 {% block content %}
@@ -46,7 +21,7 @@
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-penelitian">Menu</button>
     <nav id="menu-penelitian" class="navigation" aria-label="Navigasi penelitian">
       {% for id, label, title in screens %}
-        <a href="#{{ id }}" data-screen="{{ id }}"{% if id == initial_view %} aria-current="page"{% endif %}>{{ label }}</a>
+        <a href="{{ url_for('index', view=id) if id in analysis_views else '#' ~ id }}" data-screen="{{ id }}"{% if id == initial_view %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
     <div class="sidebar-note"><span></span> Pratinjau penelitian</div>
@@ -58,8 +33,8 @@
       <span class="topbar-current" data-current>Dataset RAB</span>
     </header>
     <main id="konten" tabindex="-1" class="workspace-content">
-      <noscript><p class="notice">Aktifkan JavaScript untuk berpindah lewat menu dan mencoba filter demo.</p></noscript>
-      {% for id, label, title in screens %}
+      <noscript><p class="notice">Aktifkan JavaScript untuk membuka panel data lewat menu.</p></noscript>
+      {% for id, label, title in screens if id not in analysis_views or id == initial_view %}
       <section class="screen" id="{{ id }}" data-view data-title="{{ title }}"{% if id != initial_view %} hidden{% endif %} aria-labelledby="{{ id }}-title">
         <div class="page-heading">
           <div>
@@ -69,7 +44,7 @@
             {% elif id == 'transaksi' %}<p>Satu kelompok pengeluaran dalam satu dokumen membentuk satu transaksi.</p>
             {% elif id == 'fp-growth' %}<p>Kombinasi item pengeluaran yang memenuhi minimum support.</p>
             {% elif id == 'asosiasi' %}<p>Telusuri hubungan antaritem pengeluaran melalui support, confidence, dan lift.</p>
-            {% elif id == 'perbandingan' %}<p>Lihat contoh perbandingan hasil dengan ambang analisis yang sama.</p>
+            {% elif id == 'perbandingan' %}<p>Bandingkan RAB Asli dan RAB Sintetis dengan ambang yang sama.</p>
             {% endif %}
           </div>
         </div>
@@ -84,65 +59,13 @@
             <li><a href="#dataset">Periksa dataset RAB</a></li>
             <li><a href="#preprocessing">Tinjau preprocessing</a></li>
             <li><a href="#transaksi">Lihat pembentukan transaksi RAB Asli dan RAB Sintetis</a></li>
-            <li><a href="#fp-growth">Jelajahi frequent itemset</a> dan <a href="#asosiasi">aturan asosiasi</a></li>
-            <li><a href="#perbandingan">Bandingkan skenario</a></li>
+            <li><a href="{{ url_for('index', view='fp-growth') }}">Jelajahi frequent itemset</a> dan <a href="{{ url_for('index', view='asosiasi') }}">aturan asosiasi</a></li>
+            <li><a href="{{ url_for('index', view='perbandingan') }}">Bandingkan skenario</a></li>
           </ol>
         </section>
 
-        {% elif id in ['fp-growth', 'asosiasi'] %}
-        {% set is_rule = id == 'asosiasi' %}
-        <form class="panel controls filter-panel analysis-form" data-rule="{{ 'yes' if is_rule else 'no' }}">
-          {{ scenario_select() }}
-          {{ threshold('Minimum support (%)', 'support', 5) }}
-          {% if is_rule %}{{ threshold('Minimum confidence (%)', 'confidence', 60) }}{% endif %}
-          <button class="button primary">Tampilkan</button>
-        </form>
-        <section class="panel">
-          <div class="table-toolbar"><div><h2>{{ 'Contoh aturan asosiasi' if is_rule else 'Contoh frequent itemset' }}</h2><p class="result-count" role="status">{{ rules|length if is_rule else itemsets|length }} contoh</p></div></div>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="{{ title }}">
-            {% if is_rule %}
-            <table>{{ table_head(['Antecedent (A)', 'Consequent (B)', 'Support', 'Confidence', 'Lift']) }}
-              <tbody>
-                {% for a, b, s, c, l, alt_s, alt_c, alt_l in rules %}
-                <tr data-result data-source="{{ s }},{{ c }},{{ l }}" data-combined="{{ alt_s }},{{ alt_c }},{{ alt_l }}">
-                  <th scope="row">{{ a }}</th><td>{{ b }}</td><td data-metric>{{ s }}%</td><td data-metric>{{ c }}%</td><td data-metric>{{ l }}</td>
-                </tr>{% endfor %}
-                <tr class="empty-result" hidden><td class="empty" colspan="5">Tidak ada contoh yang memenuhi ambang ini. Coba turunkan nilai filter.</td></tr>
-              </tbody>
-            </table>
-            {% else %}
-            <table>{{ table_head(['Itemset', 'Support', 'Jumlah transaksi']) }}
-              <tbody>
-                {% for items, s, count, alt_s, alt_count in itemsets %}
-                <tr data-result data-source="{{ s }},{{ count }}" data-combined="{{ alt_s }},{{ alt_count }}">
-                  <th scope="row">{{ items|join(' + ') }}</th><td data-metric>{{ s }}%</td><td data-metric>{{ count }}</td>
-                </tr>{% endfor %}
-                <tr class="empty-result" hidden><td class="empty" colspan="3">Tidak ada contoh yang memenuhi minimum support. Coba turunkan nilai filter.</td></tr>
-              </tbody>
-            </table>
-            {% endif %}
-          </div>
-          <div class="table-footer">Nilai ilustratif dari contoh transaksi demo.</div>
-        </section>
-
-        {% elif id == 'perbandingan' %}
-        <section class="panel">
-          <h2 class="panel-heading">Data sumber dan data gabungan</h2>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Perbandingan skenario penelitian">
-            <table class="comparison-table">{{ table_head(['Ukuran', 'Data sumber', 'Data gabungan']) }}
-              <tbody>
-                <tr><th scope="row">Transaksi demo</th><td>4</td><td>8</td></tr>
-                <tr><th scope="row">Contoh itemset</th><td data-compare="source-itemsets">5</td><td data-compare="combined-itemsets">5</td></tr>
-                <tr><th scope="row">Contoh aturan yang memenuhi ambang</th><td data-compare="source-rules">4</td><td data-compare="combined-rules">4</td></tr>
-                <tr><th scope="row">Support · Air Mineral 600ml → Makan Hari-H</th><td data-compare="source-support">50%</td><td data-compare="combined-support">50%</td></tr>
-                <tr><th scope="row">Confidence · Air Mineral 600ml → Makan Hari-H</th><td data-compare="source-confidence">100%</td><td data-compare="combined-confidence">80%</td></tr>
-                <tr><th scope="row">Lift · Air Mineral 600ml → Makan Hari-H</th><td data-compare="source-lift">2</td><td data-compare="combined-lift">1,28</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="table-footer" id="comparison-thresholds">Ambang demo sama untuk kedua skenario · Support 5% · Confidence 60%</div>
-        </section>
-
+        {% elif id in analysis_views %}
+        {% include 'analysis_panels.html' %}
         {% endif %}
       </section>
       {% endfor %}

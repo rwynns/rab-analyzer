@@ -2,6 +2,7 @@ from pathlib import Path
 
 from flask import Flask, render_template, request
 
+from .analysis_views import ANALYSIS_VIEWS, metric_number, read_analysis_view
 from .data_views import local_number, read_data_views
 from .dataset import prepare_dataset
 from .db import close_db, get_db
@@ -19,13 +20,19 @@ def create_app(config=None):
     app.teardown_appcontext(close_db)
     app.cli.add_command(prepare_dataset)
     app.add_template_filter(local_number)
+    app.add_template_filter(metric_number)
 
     @app.get("/")
     def index():
         view = request.args.get("view", "dataset")
-        if view not in {"dataset", "preprocessing", "transaksi"}:
+        if view not in {"dashboard", "dataset", "preprocessing", "transaksi"} | ANALYSIS_VIEWS:
             view = "dataset"
         data = read_data_views(get_db(), request.args.get("doc"), request.args.get("group"))
-        return render_template("index.html", initial_view=view, **data)
+        analysis = None
+        if view in ANALYSIS_VIEWS:
+            analysis = read_analysis_view(view, request.args, data["all_transactions"])
+        return render_template(
+            "index.html", initial_view=view, analysis_views=ANALYSIS_VIEWS, analysis=analysis, **data,
+        ), 400 if analysis and analysis["errors"] else 200
 
     return app

@@ -1,8 +1,10 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from rab_analyzer import create_app
+from rab_analyzer.transactions import Transaction
 
 
 class DataWebTests(unittest.TestCase):
@@ -58,7 +60,7 @@ class DataWebTests(unittest.TestCase):
         self.assertNotIn('data-screen="pengaturan"', page)
 
         page = self.page(view="transaksi", doc="RAB_01_FunRun_2026")
-        transactions = page.split('id="transaksi"', 1)[1].split('id="fp-growth"', 1)[0]
+        transactions = page.split('id="transaksi"', 1)[1]
         self.assertIn("5 transaksi", transactions)
         self.assertIn("tim medis &amp; ambulans", transactions)
         self.assertIn("group=5", transactions)
@@ -69,3 +71,51 @@ class DataWebTests(unittest.TestCase):
         self.assertIn("5 baris · Kelompok 5", preprocessing)
         self.assertIn("Hlm. 2 · item 5.2", preprocessing)
         self.assertNotIn("Air mineral rute", preprocessing)
+
+    def test_analysis_recalculates_with_thresholds_and_renders_directed_rules(self):
+        baskets = [("A", "B"), ("A", "B"), ("A",), ("C",)]
+        transactions = [
+            Transaction("BOB", "rab-event/BOB.xlsx", "rab-event", str(i), "Test", basket)
+            for i, basket in enumerate(baskets)
+        ]
+        with patch("rab_analyzer.data_views.build_transactions", return_value=transactions):
+            page = self.page(view="asosiasi", support=50, confidence=60)
+            self.assertIn("4 transaksi · 2 aturan", page)
+            self.assertIn('<th scope="col">→</th>', page)
+            self.assertIn("66,67%", page)
+            self.assertIn(">1,33<", page)
+            page = self.page(view="asosiasi", support=50, confidence=70)
+            self.assertIn("4 transaksi · 1 aturan", page)
+            self.assertNotIn("66,67%", page)
+            page = self.page(view="asosiasi", support=51, confidence=60)
+            self.assertIn("Tidak ada aturan yang memenuhi ambang ini.", page)
+
+    def test_comparison_and_scenario_switch_use_imported_data(self):
+        page = self.page(view="perbandingan")
+        self.assertIn("<td>51</td><td>28</td>", page)
+        self.assertIn("<td>2</td><td>38</td>", page)
+        self.assertIn("<td>0</td><td>65</td>", page)
+        self.assertIn("Muncul di RAB Sintetis", page)
+        self.assertIn("Hanya di RAB Asli", page)
+        self.assertNotIn("Data gabungan", page)
+        page = self.page(view="fp-growth", scenario="rab-simulasi", support=5)
+        self.assertIn("28 transaksi · 38 itemset", page)
+
+    def test_analysis_handles_invalid_input_and_unprepared_dataset(self):
+        invalid = (
+            ({"support": 0}, "Minimum support harus"),
+            ({"support": 101}, "Minimum support harus"),
+            ({"support": "nan"}, "Minimum support harus"),
+            ({"confidence": -1}, "Minimum confidence harus"),
+            ({"confidence": "abc"}, "Minimum confidence harus"),
+            ({"scenario": "gabungan"}, "Pilih skenario RAB Asli atau RAB Sintetis."),
+        )
+        for params, message in invalid:
+            with self.subTest(params=params):
+                response = self.client.get("/", query_string={"view": "asosiasi", **params})
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(message, response.text)
+        response = self.empty_client.get("/", query_string={"view": "perbandingan"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Dataset belum disiapkan", response.text)
+        self.assertNotIn("Ringkasan skenario", response.text)

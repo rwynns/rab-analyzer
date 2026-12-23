@@ -19,10 +19,7 @@
 {% endmacro %}
 
 {% if not documents %}
-  <div class="notice">
-    Dataset belum disiapkan. Jalankan perintah berikut dari folder proyek, lalu muat ulang halaman.
-    <p><code>.\.venv\Scripts\python.exe -m flask --app rab_analyzer prepare-dataset</code></p>
-  </div>
+  {% include 'dataset_notice.html' %}
 {% elif id == 'dataset' %}
   <section class="panel">
     <div class="table-toolbar">

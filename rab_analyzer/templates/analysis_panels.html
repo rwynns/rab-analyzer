@@ -1,0 +1,150 @@
+{% macro threshold(label, name) %}
+  <label>{{ label }}
+    <input type="number" name="{{ name }}" min="0" max="100" step="any" value="{{ analysis.fields[name] }}" required>
+  </label>
+{% endmacro %}
+
+{% macro percent(value) -%}{{ (value * 100)|metric_number }}%{%- endmacro %}
+
+{% macro pattern_metrics(pattern, is_rule) -%}
+  {% if pattern is none %}<span aria-label="Tidak lolos ambang">—</span>
+  {% else %}
+    <div>Support {{ percent(pattern.support) }} ({{ pattern.count }})</div>
+    {% if is_rule %}
+      <div>Confidence {{ percent(pattern.confidence) }}</div>
+      <div>Lift {{ pattern.lift|metric_number }}</div>
+    {% endif %}
+  {% endif %}
+{%- endmacro %}
+
+{% macro change(value, multiplier=1, unit='') -%}
+  {% set magnitude = (value * multiplier)|round(2) %}
+  {{ '+' if magnitude > 0 else '' }}{{ magnitude|metric_number }}{{ unit }}
+{%- endmacro %}
+
+{% macro compare_patterns(heading, patterns, is_rule=false) %}
+  <section class="panel data-detail">
+    <div class="table-toolbar"><div><h2>{{ heading }}</h2><p>{{ patterns|length }} pola</p></div></div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="{{ heading }}">
+      <table class="scenario-table">
+        {{ table_head(['Pola', 'RAB Asli', 'RAB Sintetis', 'Status dan perubahan']) }}
+        <tbody>
+          {% for pair in patterns %}
+            {% set pattern = pair.original or pair.synthetic %}
+            <tr>
+              <th scope="row">
+                {% if is_rule %}{{ pattern.antecedent|join(' + ') }} → {{ pattern.consequent|join(' + ') }}
+                {% else %}{{ pattern.items|join(' + ') }}{% endif %}
+              </th>
+              <td>{{ pattern_metrics(pair.original, is_rule) }}</td>
+              <td>{{ pattern_metrics(pair.synthetic, is_rule) }}</td>
+              <td>
+                {% if pair.status == 'retained' %}
+                  <strong>Bertahan</strong>
+                  <div>Support {{ change(pair.support_change, 100, ' pp') }}</div>
+                  {% if is_rule %}
+                    <div>Confidence {{ change(pair.confidence_change, 100, ' pp') }}</div>
+                    <div>Lift {{ change(pair.lift_change) }}</div>
+                  {% endif %}
+                {% elif pair.status == 'appeared' %}Muncul di RAB Sintetis
+                {% else %}Hanya di RAB Asli{% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="empty">Tidak ada pola yang memenuhi ambang di kedua skenario.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endmacro %}
+
+{% set comparison = id == 'perbandingan' %}
+{% set is_rule = id == 'asosiasi' %}
+{% set result = analysis.result %}
+<form class="panel controls filter-panel" action="{{ url_for('index') }}" method="get">
+  <input type="hidden" name="view" value="{{ id }}">
+  {% if not comparison %}
+    <label>Skenario
+      <select name="scenario">
+        {% for origin, label in origins.items() %}
+          <option value="{{ origin }}"{% if analysis.scenario == origin %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  {% endif %}
+  {{ threshold('Minimum support (%)', 'support') }}
+  {% if id != 'fp-growth' %}{{ threshold('Minimum confidence (%)', 'confidence') }}{% endif %}
+  <button class="button primary">Tampilkan</button>
+</form>
+
+{% if analysis.errors %}
+  <div class="notice" role="alert">{% for error in analysis.errors %}<p>{{ error }}</p>{% endfor %}</div>
+{% endif %}
+{% if not documents %}
+  {% include 'dataset_notice.html' %}
+{% elif not analysis.errors %}
+  {% if result is none %}
+    <p class="notice">Belum ada transaksi yang siap dianalisis.</p>
+  {% elif comparison %}
+    <section class="panel">
+      <div class="table-toolbar">
+        <div><h2>Ringkasan skenario</h2><p>Support ≥ {{ percent(result.min_support) }} · Confidence ≥ {{ percent(result.min_confidence) }}</p></div>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Ringkasan skenario">
+        <table>
+          {{ table_head(['Ukuran', 'RAB Asli', 'RAB Sintetis']) }}
+          <tbody>
+            <tr><th scope="row">Dokumen</th><td>{{ result.original.source_paths|length }}</td><td>{{ result.synthetic.source_paths|length }}</td></tr>
+            <tr><th scope="row">Transaksi</th><td>{{ result.original.analysis.transaction_count }}</td><td>{{ result.synthetic.analysis.transaction_count }}</td></tr>
+            <tr><th scope="row">Itemset</th><td>{{ result.original.analysis.itemsets|length }}</td><td>{{ result.synthetic.analysis.itemsets|length }}</td></tr>
+            <tr><th scope="row">Aturan asosiasi</th><td>{{ result.original.analysis.rules|length }}</td><td>{{ result.synthetic.analysis.rules|length }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-footer">Perubahan dihitung dari RAB Asli ke RAB Sintetis. pp = poin persentase.</p>
+    </section>
+    {{ compare_patterns('Perbandingan itemset', result.itemsets) }}
+    {{ compare_patterns('Perbandingan aturan asosiasi', result.rules, true) }}
+  {% else %}
+    <section class="panel">
+      <div class="table-toolbar">
+        <div>
+          <h2>{{ origins[analysis.scenario] }}</h2>
+          <p>{{ result.transaction_count }} transaksi · {{ result.rules|length ~ ' aturan' if is_rule else result.itemsets|length ~ ' itemset' }}</p>
+        </div>
+      </div>
+      {% if result.transaction_count == 0 %}
+        <p class="table-footer">Belum ada transaksi untuk skenario ini.</p>
+      {% else %}
+        <div class="table-scroll" tabindex="0" role="region" aria-label="{{ title }}">
+          {% if is_rule %}
+            <table>
+              {{ table_head(['Antecedent (A)', '→', 'Consequent (B)', 'Support', 'Confidence', 'Lift']) }}
+              <tbody>
+                {% for rule in result.rules %}
+                  <tr><th scope="row">{{ rule.antecedent|join(' + ') }}</th><td>→</td>
+                    <td>{{ rule.consequent|join(' + ') }}</td><td>{{ percent(rule.support) }}</td>
+                    <td>{{ percent(rule.confidence) }}</td><td>{{ rule.lift|metric_number }}</td></tr>
+                {% else %}
+                  <tr><td colspan="6" class="empty">Tidak ada aturan yang memenuhi ambang ini.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <table>
+              {{ table_head(['Itemset', 'Support', 'Jumlah transaksi']) }}
+              <tbody>
+                {% for itemset in result.itemsets %}
+                  <tr><th scope="row">{{ itemset.items|join(' + ') }}</th><td>{{ percent(itemset.support) }}</td><td>{{ itemset.count }}</td></tr>
+                {% else %}
+                  <tr><td colspan="3" class="empty">Tidak ada itemset yang memenuhi minimum support.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% endif %}
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endif %}

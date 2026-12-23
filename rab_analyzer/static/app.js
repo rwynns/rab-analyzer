@@ -8,6 +8,12 @@ function showView(moveFocus = false) {
   const hash = location.hash.slice(1);
   if (hash === "konten") return;
 
+  const analysisLink = Array.from(links).find((link) => link.dataset.screen === hash && !link.hash);
+  if (analysisLink && !document.getElementById(hash)) {
+    location.replace(analysisLink.href);
+    return;
+  }
+
   const active = views.find((view) => view.id === hash)
     ?? document.getElementById(hash)?.closest("[data-view]") ?? initialView;
   for (const view of views) view.hidden = view !== active;
@@ -58,43 +64,3 @@ function filterDocuments() {
 
 documentSearch?.addEventListener("input", filterDocuments);
 documentFilter?.addEventListener("change", filterDocuments);
-
-const numberFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
-const analysisForms = Array.from(document.querySelectorAll(".analysis-form"));
-
-function metrics(row, scenario) {
-  return row.dataset[scenario].split(",").map(Number);
-}
-
-function qualifies(values, minimumSupport, minimumConfidence) {
-  return values[0] >= minimumSupport &&
-    (minimumConfidence === undefined || (values[1] >= minimumConfidence && values[2] > 1));
-}
-
-function updateAnalysis(form) {
-  const section = form.closest("[data-view]");
-  const scenario = form.elements.scenario.value === "gabungan" ? "combined" : "source";
-  const minimumSupport = form.elements.support.valueAsNumber;
-  const minimumConfidence = form.elements.confidence?.valueAsNumber;
-  const isRule = form.dataset.rule === "yes";
-  let visibleCount = 0;
-
-  for (const row of section.querySelectorAll("[data-result]")) {
-    const values = metrics(row, scenario);
-    row.hidden = !qualifies(values, minimumSupport, minimumConfidence);
-    if (!row.hidden) visibleCount += 1;
-    row.querySelectorAll("[data-metric]").forEach((cell, index) => {
-      const suffix = index === 0 || (isRule && index === 1) ? "%" : "";
-      cell.textContent = numberFormat.format(values[index]) + suffix;
-    });
-  }
-  section.querySelector(".empty-result").hidden = visibleCount !== 0;
-  section.querySelector(".result-count").textContent = visibleCount + " contoh";
-}
-
-for (const form of analysisForms) {
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    updateAnalysis(form);
-  });
-}

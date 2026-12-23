@@ -2,7 +2,7 @@
 
 Demo frontend penelitian untuk mengeksplorasi pola kemunculan bersama item pengeluaran dalam dokumen RAB event menggunakan FP-Growth.
 
-> Dataset, Preprocessing, dan Pembentukan Transaksi menampilkan data dari SQLite setelah impor. Hasil FP-Growth, Aturan Asosiasi, dan Perbandingan di antarmuka masih berupa contoh.
+> Setelah impor, aplikasi menampilkan dokumen, preprocessing, transaksi, dan hasil FP-Growth dari dataset SQLite. Perbandingan menjalankan analisis RAB Asli dan RAB Sintetis dengan ambang yang sama.
 
 ## Clone dan jalankan di Windows
 
