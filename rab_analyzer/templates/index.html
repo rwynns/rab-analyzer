@@ -7,7 +7,7 @@
   ('transaksi', 'Transaksi', 'Pembentukan Transaksi'),
   ('fp-growth', 'FP-Growth', 'Frequent Itemset'),
   ('asosiasi', 'Aturan Asosiasi', 'Aturan Asosiasi'),
-  ('perbandingan', 'Perbandingan', 'Perbandingan Skenario'),
+  ('perbandingan', 'Perbandingan', 'Perbandingan RAB Asli dan RAB Sintetis'),
 ] %}
 {% macro table_head(columns) %}
   <thead><tr>{% for label in columns %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
@@ -44,7 +44,7 @@
             {% elif id == 'transaksi' %}<p>Satu kelompok pengeluaran dalam satu dokumen membentuk satu transaksi.</p>
             {% elif id == 'fp-growth' %}<p>Kombinasi item pengeluaran yang memenuhi minimum support.</p>
             {% elif id == 'asosiasi' %}<p>Telusuri hubungan antaritem pengeluaran melalui support, confidence, dan lift.</p>
-            {% elif id == 'perbandingan' %}<p>Bandingkan RAB Asli dan RAB Sintetis dengan ambang yang sama.</p>
+            {% elif id == 'perbandingan' %}<p>Kedua skenario memakai ambang yang sama. Support dihitung dari jumlah transaksi masing-masing skenario.</p>
             {% endif %}
           </div>
         </div>

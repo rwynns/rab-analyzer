@@ -40,18 +40,18 @@
               <td>{{ pattern_metrics(pair.synthetic, is_rule) }}</td>
               <td>
                 {% if pair.status == 'retained' %}
-                  <strong>Bertahan</strong>
+                  <strong>Lolos di kedua skenario</strong>
                   <div>Support {{ change(pair.support_change, 100, ' pp') }}</div>
                   {% if is_rule %}
                     <div>Confidence {{ change(pair.confidence_change, 100, ' pp') }}</div>
                     <div>Lift {{ change(pair.lift_change) }}</div>
                   {% endif %}
-                {% elif pair.status == 'appeared' %}Muncul di RAB Sintetis
-                {% else %}Hanya di RAB Asli{% endif %}
+                {% elif pair.status == 'appeared' %}Lolos hanya di RAB Sintetis
+                {% else %}Lolos hanya di RAB Asli{% endif %}
               </td>
             </tr>
           {% else %}
-            <tr><td colspan="4" class="empty">Tidak ada pola yang memenuhi ambang di kedua skenario.</td></tr>
+            <tr><td colspan="4" class="empty">Belum ada pola yang memenuhi ambang pada salah satu skenario.</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -102,7 +102,7 @@
           </tbody>
         </table>
       </div>
-      <p class="table-footer">Perubahan dihitung dari RAB Asli ke RAB Sintetis. pp = poin persentase.</p>
+      <p class="table-footer">Selisih metrik dihitung sebagai nilai RAB Sintetis dikurangi nilai RAB Asli. pp = poin persentase.</p>
     </section>
     {{ compare_patterns('Perbandingan itemset', result.itemsets) }}
     {{ compare_patterns('Perbandingan aturan asosiasi', result.rules, true) }}
