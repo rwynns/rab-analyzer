@@ -33,6 +33,19 @@ Jalankan perintah ini dari root proyek.
 
 Perintah mengimpor 3 Excel dan 11 PDF ke `instance/rab_analyzer.sqlite3` dan menampilkan jumlah baris per dokumen. Setelah semua sumber berhasil dibaca, perintah mengganti dataset dalam satu transaksi SQLite. Impor yang gagal mempertahankan dataset terakhir yang berhasil disimpan.
 
+## Analisis dan pengujian
+
+1. Buka **Perbandingan** setelah impor, masukkan minimum support **5** dan confidence **60**, lalu klik **Tampilkan**. Baseline ini menampilkan 51 transaksi RAB Asli dan 28 transaksi RAB Sintetis.
+2. Gunakan **Aturan Asosiasi** untuk melihat support, confidence, dan lift per aturan. Dari **Pembentukan Transaksi**, pilih **Lihat baris sumber** untuk menelusuri kelompok pengeluaran.
+
+Jalankan seluruh pengujian dari root proyek.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+```
+
+[Hasil eksperimen](docs/hasil-eksperimen.md) mencatat jumlah pola, hitungan manual, dan tangkapan layar.
+
 ## Struktur proyek
 
 - `rab_analyzer/` berisi aplikasi Flask, koneksi SQLite, template Jinja, dan CSS.

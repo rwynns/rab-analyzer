@@ -175,10 +175,11 @@ Pada uji eksplorasi dengan minimum support 5%, minimum confidence 60%, dan lift 
 
 **Hasil.** `README.md` berisi petunjuk setup, impor, analisis, dan tes. `docs/hasil-eksperimen.md` berisi metode dan hasil yang bisa dijalankan ulang.
 
-- [ ] Mulai dari database uji yang kosong, isi dari dokumen lokal, lalu jalankan seluruh pengujian dengan `python -m unittest discover -s tests`.
-- [ ] Buka website dengan dataset yang terisi. Telusuri beberapa baris dari XLSX dan PDF ke preprocessing, transaksi, dan aturan. Cocokkan hitungan metrik contoh dengan perhitungan manual.
-- [ ] Catat dokumen yang dianalisis, status simulasinya, jumlah transaksi tiap skenario, pengaturan final, contoh pola, dan hasil perbandingan RAB Asli dan RAB Sintetis.
-- [ ] Ulangi eksperimen dengan parameter sama dan cek hasilnya konsisten. Ambil tangkapan layar dari sistem yang sudah terhubung ke hasil nyata untuk laporan atau demo.
+- [x] Mulai dari database uji yang kosong, isi dari dokumen lokal, lalu jalankan seluruh pengujian dengan `python -m unittest discover -s tests`.
+- [x] Buka website dengan dataset yang terisi. Telusuri beberapa baris dari XLSX dan PDF ke preprocessing, transaksi, dan aturan. Cocokkan hitungan metrik contoh dengan perhitungan manual.
+- [x] Catat dokumen yang dianalisis, status simulasinya, jumlah transaksi tiap skenario, konfigurasi baseline, contoh pola, dan hasil perbandingan dalam [hasil eksperimen](../../hasil-eksperimen.md).
+- [x] Ulangi eksperimen dengan parameter sama dan cek hasilnya konsisten. Ambil tangkapan layar dari sistem yang sudah terhubung ke hasil nyata untuk laporan atau demo.
+- [ ] Tetapkan ambang dan kriteria lift untuk laporan akhir setelah konfirmasi pembimbing.
 
 **Selesai saat** orang lain bisa mengikuti README dari database kosong hingga melihat hasil yang sama dan menelusuri contoh aturan kembali ke transaksi.
 
