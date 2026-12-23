@@ -24,7 +24,7 @@ Terakhir diperbarui 13 Desember 2026.
 - **Unit transaksi** · Satu kelompok pengeluaran dalam satu dokumen menjadi satu transaksi. Dua kelompok bernama sama dari dokumen berbeda tetap menjadi dua transaksi. Lanjutan kelompok di halaman berikutnya tetap bagian dari kelompok yang sama.
 - **Isi transaksi** · FP-Growth memakai kehadiran nama item yang sudah diseragamkan. Harga, volume, dan satuan dipakai untuk memeriksa sumber. Satu item unik muncul maksimum sekali di tiap transaksi.
 - **Hasil pembacaan berkas** · Tiap baris menyimpan identitas dokumen dan asal dari inventaris, identitas serta label kelompok, nama item asli, nilai biaya bila tersedia, dan penunjuk sumber. Penunjuk XLSX berupa nama sheet dan nomor baris. Penunjuk PDF berupa halaman dan urutan baris dalam tabel. Pertahankan baris kandidat dari blok biaya untuk pemeriksaan di RAB-05.
-- **Dua jenis simulasi** · Lima PDF simulasi adalah bagian dari inventaris dokumen sumber. Transaksi sintetis adalah kumpulan item tambahan yang dibuat sistem di RAB-08. Keduanya punya penanda asal tersendiri. Untuk pengembangan, pembanding awal memakai semua 14 dokumen dengan label **Data sumber (14 RAB)**. Definisi “data asli” untuk pelaporan diverifikasi di RAB-01. Bila cakupan penelitian berubah, simpan semua dokumen dalam inventaris dan catat subset yang dipakai.
+- **Cakupan skenario** · RAB Asli diambil dari sembilan dokumen `rab-event`. RAB Sintetis diambil dari lima PDF `rab-simulasi` yang dikonfirmasi setelah konsultasi. Kedua skenario dibentuk dari kelompok pengeluaran tiap dokumen dan dihitung secara independen. Inventaris tetap memuat 14 dokumen.
 - **Pengaturan analisis** · Gunakan parameter yang sama di kedua skenario. Simpan support dan confidence sebagai pecahan selama perhitungan, tampilkan sebagai persen, dan tampilkan lift sebagai rasio. Nilai awal demo 5% support dan 60% confidence bisa dipakai untuk eksplorasi. Tetapkan serta catat ambang final dan kriteria lift di RAB-09 sebelum menyimpulkan hasil eksperimen.
 - **Cara memasukkan dataset** · Versi penelitian memakai impor 14 berkas dari folder lokal. Upload file bebas dan hosting publik berada di luar baseline pengembangan ini.
 - **Cara cek hasil** · Gunakan contoh manual untuk memeriksa isi data, pengujian otomatis untuk aturan dan hitungan, lalu browser untuk alur lengkap. Jalankan perintah dari root repo menggunakan `.\.venv\Scripts\python.exe` di PowerShell. Contoh untuk menyiapkan data adalah `.\.venv\Scripts\python.exe -m flask --app rab_analyzer prepare-dataset`.
@@ -40,7 +40,7 @@ Terakhir diperbarui 13 Desember 2026.
 | RAB-05 | Bersihkan nama item dan baris pengeluaran | RAB-04 | Data sebelum dan sesudah pembersihan bisa diperiksa |
 | RAB-06 | Bentuk transaksi dari kelompok pengeluaran | RAB-05 | Daftar item unik per kelompok beserta asalnya |
 | RAB-07 | Jalankan FP-Growth dan hitung aturan asosiasi | RAB-06 | Kombinasi, support, confidence, dan lift teruji |
-| RAB-08 | Bentuk transaksi sintetis | RAB-06 | Transaksi buatan berlabel dan dapat dibuat ulang |
+| RAB-08 | Siapkan cakupan RAB Sintetis | RAB-06 | Transaksi lima PDF simulasi bisa ditelusuri dan dibentuk ulang |
 | RAB-09 | Bandingkan dua skenario penelitian | RAB-07, RAB-08 | Pola yang bertahan, muncul, hilang, dan berubah |
 | RAB-10 | Hubungkan layar data dan proses ke backend | RAB-06, RAB-08 | Website menampilkan dokumen dan jejak transformasi |
 | RAB-11 | Hubungkan layar hasil analisis ke backend | RAB-09, RAB-10 | Parameter di browser menjalankan analisis sungguhan |
@@ -129,33 +129,34 @@ Dalam cek eksplorasi dengan minimum support 3% dan confidence 60%, pasangan foto
 
 **Selesai saat** hasil analisis cocok dengan hitungan tangan dan dapat dijalankan tanpa bergantung pada halaman website. Jalankan `python -m unittest discover -s tests -p test_mining.py`.
 
-### RAB-08 · Bentuk transaksi sintetis
+### RAB-08 · Siapkan cakupan RAB Sintetis
 
-**Hasil.** Pembentukan data sintetis di `rab_analyzer/synthetic.py`, uji di `tests/test_synthetic.py`, dan aturan yang dicatat di `docs/dataset-audit.md`.
+**Hasil.** Pembentukan transaksi RAB Sintetis memakai lima PDF simulasi yang disepakati. Gunakan alur RAB-06 agar identitas dokumen dan kelompok tetap tersedia.
 
-- [ ] Tentukan kombinasi yang masuk akal berdasarkan kategori dan konteks acara di data bersih. Catat aturan, alasan, dan jumlah transaksi yang dihasilkan. Gunakan proses deterministik atau catat seed bila memakai pengacakan.
-- [ ] Beri setiap transaksi ID dan penanda sintetis. Periksa item duplikat, kombinasi lintas kategori yang keliru, salinan utuh transaksi sumber, serta pengulangan kombinasi buatan.
-- [ ] Jalankan dua kali dengan data dan aturan yang sama. Periksa bahwa transaksi sintetis identik dan lima dokumen sumber simulasi tetap bisa dikenali dari asal dokumennya.
+- [x] Gunakan hasil transaksi berpenanda `rab-simulasi` sebagai cakupan RAB Sintetis.
+- [x] Verifikasi kelima PDF menghasilkan 28 transaksi dan dapat dianalisis lewat fungsi RAB-07.
 
-**Selesai saat** kumpulan tambahan konsisten, jelas asalnya, dan masuk ke fungsi RAB-07 dengan struktur transaksi yang sama. Jalankan `python -m unittest discover -s tests -p test_synthetic.py`.
+**Selesai saat** transaksi RAB Sintetis dapat dibentuk ulang dari lima PDF dan cakupannya bisa diverifikasi melalui hasil perbandingan. Pengujian memakai `tests/test_dataset.py`.
 
 ### RAB-09 · Bandingkan dua skenario penelitian
 
 **Hasil.** Perbandingan di `rab_analyzer/mining.py` dan pengujian tambahan di `tests/test_mining.py`. Simpan parameter serta cakupan yang diperlukan untuk mengulang eksperimen.
 
-- [ ] Jalankan fungsi yang sama untuk A, yaitu transaksi dari dokumen sumber, dan B, yaitu transaksi dari dokumen sumber ditambah transaksi sintetis. Kirim parameter sama, lalu hitung support dengan jumlah transaksi masing-masing skenario.
-- [ ] Cocokkan kombinasi berdasarkan kumpulan item dan aturan berdasarkan sisi kiri serta sisi kanan. Tampilkan pola yang bertahan, muncul, atau hilang, serta perubahan metrik untuk pola yang ada di keduanya. Pola yang tidak lolos di suatu skenario tampil tanpa nilai untuk skenario tersebut.
-- [ ] Uji penyebut dengan empat transaksi RAB-07 ditambah `{B, C}`. Support pasangan A dan B turun dari 50% ke 40%, confidence A → B tetap sekitar 66,67%, dan lift turun dari sekitar 1,33 ke 1,11. Tambah contoh batas ambang yang mengubah status pola.
-- [ ] Jalankan kedua skenario pada data penelitian. Catat nilai ambang, kriteria lift, jumlah transaksi, dan perubahan hasil sebelum menetapkan eksperimen yang akan dilaporkan.
+- [x] Jalankan fungsi yang sama secara terpisah untuk RAB Asli dan RAB Sintetis. Kirim parameter sama, lalu hitung support dengan jumlah transaksi masing-masing skenario.
+- [x] Cocokkan kombinasi berdasarkan kumpulan item dan aturan berdasarkan sisi kiri serta sisi kanan. Kembalikan status bertahan, muncul, atau hilang, serta perubahan metrik untuk pola yang ada di keduanya. Sisi yang tidak lolos ambang tidak punya nilai.
+- [x] Uji penyebut dengan dua kumpulan mandiri berisi empat dan lima transaksi. Support pasangan A dan B turun dari 50% ke 40%, confidence A → B tetap sekitar 66,67%, dan lift turun dari sekitar 1,33 ke 1,11. Uji juga ambang yang mengubah status pola.
+- [x] Jalankan kedua skenario pada data penelitian dan catat ambang, jumlah transaksi, serta hasil perbandingan.
+
+Pada uji eksplorasi dengan minimum support 5%, minimum confidence 60%, dan lift dilaporkan tanpa ambang, 51 transaksi RAB Asli menghasilkan 2 itemset dan 0 aturan. Sebanyak 28 transaksi RAB Sintetis menghasilkan 38 itemset dan 65 aturan. Angka ini berlaku pada ambang uji tersebut. Ambang final penelitian ditetapkan sebelum pelaporan di RAB-12.
 
 **Selesai saat** perbandingan dapat diulang dan perubahan angka dapat dijelaskan dengan transaksi serta parameter yang dipakai. Jalankan `python -m unittest discover -s tests -p test_mining.py`.
 
 ### RAB-10 · Hubungkan layar data dan proses ke backend
 
-**Hasil.** Halaman Dataset, Preprocessing, Transaksi, dan Data Sintetis membaca data dari backend Flask/Jinja. Gunakan layout dan gaya demo yang sudah ada.
+**Hasil.** Halaman Dataset, Preprocessing, dan Pembentukan Transaksi membaca data dari backend Flask/Jinja. Gunakan layout dan gaya demo yang sudah ada.
 
 - [ ] Buat halaman Dataset yang menampilkan asal dokumen, kategori event, dan rincian biaya yang bisa dilacak. Ganti aksi tambah dokumen demo dengan petunjuk impor lokal.
-- [ ] Tampilkan nama sebelum dan sesudah pembersihan, pengecualian baris, isi transaksi per kelompok, serta penanda dokumen simulasi dan transaksi sintetis.
+- [ ] Tampilkan nama sebelum dan sesudah pembersihan, pengecualian baris, serta isi transaksi per kelompok. Tampilkan RAB Asli dan RAB Sintetis di Pembentukan Transaksi. Hapus tab Data Sintetis dan Pengaturan.
 - [ ] Tambahkan uji halaman dengan database uji berisi data yang diketahui. Uji juga database baru dan pastikan pengguna melihat petunjuk persiapan dataset.
 
 **Selesai saat** pengguna bisa mulai dari satu dokumen, melihat barisnya, dan mengikuti perubahan sampai menjadi satu atau beberapa transaksi. Jalankan `python -m unittest discover -s tests -p test_web.py` dan cek layar di browser.
@@ -165,7 +166,7 @@ Dalam cek eksplorasi dengan minimum support 3% dan confidence 60%, pasangan foto
 **Hasil.** Layar Frequent Itemset, Aturan Asosiasi, dan Perbandingan memakai fungsi analisis RAB-07 dan RAB-09. Hapus angka dan filter demo yang sudah digantikan.
 
 - [ ] Sambungkan pilihan skenario dan input ambang ke backend. Gunakan angka persentase di form dan konversi sekali ke pecahan untuk analisis.
-- [ ] Tampilkan konfigurasi, jumlah transaksi, tabel frequent itemset, aturan, perubahan pola, support, confidence, dan lift. Buat pesan yang jelas untuk parameter di luar rentang, dataset belum siap, dan hasil yang kosong.
+- [ ] Tampilkan konfigurasi, jumlah transaksi, tabel frequent itemset, aturan, perubahan pola, support, confidence, dan lift. Tampilkan panah A → B di Aturan Asosiasi dan kolom RAB Asli serta RAB Sintetis di Perbandingan. Buat pesan yang jelas untuk parameter di luar rentang, dataset belum siap, dan hasil yang kosong.
 - [ ] Uji perubahan ambang memakai transaksi kecil dengan hasil yang diketahui. Cocokkan tabel web dengan output backend dan cek kontrol lewat browser desktop dan mobile.
 
 **Selesai saat** perubahan parameter benar-benar menghitung ulang hasil, dan halaman perbandingan memakai pengaturan yang sama untuk dua skenario. Jalankan `python -m unittest discover -s tests -p test_web.py`.
@@ -176,7 +177,7 @@ Dalam cek eksplorasi dengan minimum support 3% dan confidence 60%, pasangan foto
 
 - [ ] Mulai dari database uji yang kosong, isi dari dokumen lokal, lalu jalankan seluruh pengujian dengan `python -m unittest discover -s tests`.
 - [ ] Buka website dengan dataset yang terisi. Telusuri beberapa baris dari XLSX dan PDF ke preprocessing, transaksi, dan aturan. Cocokkan hitungan metrik contoh dengan perhitungan manual.
-- [ ] Catat dokumen yang dianalisis, status simulasinya, jumlah transaksi tiap skenario, aturan sintetis, pengaturan final, contoh pola, dan hasil perbandingan. Bedakan temuan dari dokumen sumber dan pola yang baru terlihat setelah transaksi buatan ditambahkan.
+- [ ] Catat dokumen yang dianalisis, status simulasinya, jumlah transaksi tiap skenario, pengaturan final, contoh pola, dan hasil perbandingan RAB Asli dan RAB Sintetis.
 - [ ] Ulangi eksperimen dengan parameter sama dan cek hasilnya konsisten. Ambil tangkapan layar dari sistem yang sudah terhubung ke hasil nyata untuk laporan atau demo.
 
 **Selesai saat** orang lain bisa mengikuti README dari database kosong hingga melihat hasil yang sama dan menelusuri contoh aturan kembali ke transaksi.

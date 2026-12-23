@@ -4,10 +4,13 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from math import floor
 from numbers import Real
+from operator import attrgetter
 
 import pandas as pd
 from mlxtend.frequent_patterns import association_rules, fpgrowth
 from mlxtend.preprocessing import TransactionEncoder
+
+from .transactions import Transaction
 
 
 @dataclass(frozen=True)
@@ -32,6 +35,57 @@ class MiningResult:
     transaction_count: int
     itemsets: tuple[FrequentItemset, ...]
     rules: tuple[AssociationRule, ...]
+
+
+@dataclass(frozen=True)
+class ScenarioResult:
+    source_paths: tuple[str, ...]
+    analysis: MiningResult
+
+
+@dataclass(frozen=True)
+class PatternComparison[Pattern: (FrequentItemset, AssociationRule)]:
+    original: Pattern | None
+    synthetic: Pattern | None
+
+    @property
+    def status(self) -> str:
+        if self.original is None:
+            return "appeared"
+        if self.synthetic is None:
+            return "disappeared"
+        return "retained"
+
+    @property
+    def support_change(self) -> float | None:
+        if self.original is None or self.synthetic is None:
+            return None
+        return self.synthetic.support - self.original.support
+
+
+@dataclass(frozen=True)
+class RuleComparison(PatternComparison[AssociationRule]):
+    @property
+    def confidence_change(self) -> float | None:
+        if self.original is None or self.synthetic is None:
+            return None
+        return self.synthetic.confidence - self.original.confidence
+
+    @property
+    def lift_change(self) -> float | None:
+        if self.original is None or self.synthetic is None:
+            return None
+        return self.synthetic.lift - self.original.lift
+
+
+@dataclass(frozen=True)
+class ScenarioComparison:
+    min_support: float
+    min_confidence: float
+    original: ScenarioResult
+    synthetic: ScenarioResult
+    itemsets: tuple[PatternComparison[FrequentItemset], ...]
+    rules: tuple[RuleComparison, ...]
 
 
 def mine_transactions(
@@ -89,3 +143,45 @@ def mine_transactions(
             ))
     rules.sort(key=lambda rule: (-rule.count, rule.antecedent, rule.consequent))
     return MiningResult(total, itemsets, tuple(rules))
+
+
+def compare_scenarios(
+    transactions: Iterable[Transaction],
+    *,
+    min_support: float,
+    min_confidence: float,
+) -> ScenarioComparison:
+    """Compare RAB Asli and RAB Sintetis using their own transaction counts."""
+    scopes = {"rab-event": [], "rab-simulasi": []}
+    for transaction in transactions:
+        if transaction.origin not in scopes:
+            raise ValueError(f"Unknown transaction origin: {transaction.origin!r}")
+        scopes[transaction.origin].append(transaction)
+
+    original, synthetic = (
+        ScenarioResult(
+            tuple(sorted({transaction.source_path for transaction in scope})),
+            mine_transactions(
+                (transaction.items for transaction in scope),
+                min_support=min_support,
+                min_confidence=min_confidence,
+            ),
+        )
+        for scope in scopes.values()
+    )
+    itemsets = _align_patterns(original.analysis.itemsets, synthetic.analysis.itemsets, attrgetter("items"))
+    rules = _align_patterns(
+        original.analysis.rules, synthetic.analysis.rules, attrgetter("antecedent", "consequent"),
+    )
+    return ScenarioComparison(
+        min_support, min_confidence, original, synthetic,
+        tuple(PatternComparison(*pair) for pair in itemsets),
+        tuple(RuleComparison(*pair) for pair in rules),
+    )
+
+
+def _align_patterns(original, synthetic, key):
+    originals = {key(pattern): pattern for pattern in original}
+    synthetics = {key(pattern): pattern for pattern in synthetic}
+    for pattern_key in sorted(originals.keys() | synthetics.keys()):
+        yield originals.get(pattern_key), synthetics.get(pattern_key)

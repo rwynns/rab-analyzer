@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from rab_analyzer import create_app
 from rab_analyzer.dataset_pdf import PdfExpenseError, read_pdf
+from rab_analyzer.mining import compare_scenarios
 from rab_analyzer.transactions import build_transactions
 
 
@@ -109,6 +110,12 @@ class PrepareDatasetTests(unittest.TestCase):
             transactions = build_transactions(connection)
             self.assertEqual(Counter(tx.origin for tx in transactions),
                              {"rab-event": 51, "rab-simulasi": 28})
+            comparison = compare_scenarios(transactions, min_support=0.05, min_confidence=0.6)
+            self.assertEqual(len(comparison.original.source_paths), 9)
+            self.assertEqual(len(comparison.synthetic.source_paths), 5)
+            self.assertEqual(comparison.original.analysis.transaction_count, 51)
+            self.assertEqual(comparison.synthetic.analysis.transaction_count, 28)
+            self.assertEqual(Counter(rule.status for rule in comparison.rules), {"appeared": 65})
             bwg = {tx.group_id: tx for tx in transactions if tx.document_id == "BWG"}
             self.assertEqual(bwg["C"].items, ("glove", "handuk", "headguard", "plaster", "shinguard"))
             self.assertEqual(bwg["D"].items,

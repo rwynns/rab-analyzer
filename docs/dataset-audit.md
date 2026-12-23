@@ -124,9 +124,11 @@ Pada semua PDF, keluarkan header kolom, metadata acara, subtotal, grand total, r
 | ID item versus harga | Fun Run hlm. 1 `2.2` | Satu item `Air mineral rute & finish` dengan harga satuan Rp3.500. Nilai `3.500` tidak menambah baris baru. |
 | Detail versus ringkasan | Badminton hlm. 1 dan 2 | Empat belas baris item di halaman 1. Halaman 2 menambah nol item walaupun kategori muncul lagi di rekap. |
 
+## Keputusan setelah konsultasi
+
+- **Cakupan pembanding.** RAB Asli memakai sembilan dokumen `rab-event` dan 51 transaksi. RAB Sintetis memakai lima PDF `rab-simulasi` yang dikonfirmasi sebagai RAB generate dan menghasilkan 28 transaksi. Setiap transaksi berasal dari satu kelompok pengeluaran. Perbandingan memakai masing-masing skenario secara terpisah.
+
 ## Keputusan penelitian yang masih terbuka
 
-- **Arti “diolah masing-masing”.** Tunggu konfirmasi Pak Dedi apakah unit analisisnya satu file RAB, kelompok dokumen berdasarkan asalnya, perbandingan skenario, atau kombinasi beberapa cara tersebut. Inventaris 14 dokumen dapat dipakai untuk menyiapkan data sebelum unit analisis ditetapkan.
-- **Cakupan data sintetis.** Menurut penjelasan penyusun, data sintetis berupa beberapa RAB yang ia rekayasa. Lima PDF memiliki bukti label simulasi. Konfirmasi apakah lima file ini seluruh data sintetis yang dimaksud dan apakah masih ada pembentukan transaksi tambahan seperti di metode proposal.
-- **Cakupan pembanding.** Simpan penanda asal dan simulasi per file. Tetapkan file yang masuk tiap skenario setelah asal dan maksud pembimbing dikonfirmasi. Jumlah dokumen yang diaudit dan jumlah transaksi yang dipakai pada eksperimen dilaporkan sesuai cakupan masing-masing.
+- **Ambang eksperimen.** Ambang support, confidence, dan kriteria lift untuk hasil akhir masih perlu ditetapkan. Hasil eksplorasi dicatat di rencana RAB-09.
 - **Kasus Excel yang memengaruhi hasil.** Konfirmasikan penggunaan Fighter Fee BNG, perlakuan nama item dengan volume atau biaya nol/kosong, serta perlakuan pos cadangan BOB/BWG. Cocokkan pemisahan nama Dekorasi BWG di `A65` sebelum memakainya sebagai acuan impor otomatis.
