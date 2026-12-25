@@ -64,3 +64,25 @@ function filterDocuments() {
 
 documentSearch?.addEventListener("input", filterDocuments);
 documentFilter?.addEventListener("change", filterDocuments);
+
+const ruleSearch = document.getElementById("rule-search");
+if (ruleSearch) {
+  const rows = document.querySelectorAll("#association-rules [data-rule]");
+  const ruleCount = document.getElementById("rule-count");
+  const rulesEmpty = document.getElementById("rules-empty");
+
+  function filterRules() {
+    const query = ruleSearch.value.trim().toLocaleLowerCase("id");
+    let visibleCount = 0;
+    for (const row of rows) {
+      const items = Array.from(row.querySelectorAll("[data-rule-items]"));
+      row.hidden = !items.some((cell) => cell.textContent.toLocaleLowerCase("id").includes(query));
+      if (!row.hidden) visibleCount += 1;
+    }
+    ruleCount.textContent = visibleCount + " aturan";
+    rulesEmpty.hidden = visibleCount !== 0;
+  }
+
+  ruleSearch.addEventListener("input", filterRules);
+  filterRules();
+}

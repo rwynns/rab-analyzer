@@ -80,15 +80,17 @@ class DataWebTests(unittest.TestCase):
         ]
         with patch("rab_analyzer.data_views.build_transactions", return_value=transactions):
             page = self.page(view="asosiasi", support=50, confidence=60)
-            self.assertIn("4 transaksi · 2 aturan", page)
+            self.assertIn('4 transaksi · <span id="rule-count" aria-live="polite">2 aturan</span>', page)
+            self.assertIn('id="rule-search" type="search"', page)
             self.assertIn('<th scope="col">→</th>', page)
             self.assertIn("66,67%", page)
             self.assertIn(">1,33<", page)
             page = self.page(view="asosiasi", support=50, confidence=70)
-            self.assertIn("4 transaksi · 1 aturan", page)
+            self.assertIn('4 transaksi · <span id="rule-count" aria-live="polite">1 aturan</span>', page)
             self.assertNotIn("66,67%", page)
             page = self.page(view="asosiasi", support=51, confidence=60)
             self.assertIn("Tidak ada aturan yang memenuhi ambang ini.", page)
+            self.assertNotIn('id="rule-search"', page)
 
     def test_comparison_and_scenario_switch_use_imported_data(self):
         page = self.page(view="perbandingan")

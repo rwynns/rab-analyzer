@@ -111,24 +111,31 @@
       <div class="table-toolbar">
         <div>
           <h2>{{ origins[analysis.scenario] }}</h2>
-          <p>{{ result.transaction_count }} transaksi · {{ result.rules|length ~ ' aturan' if is_rule else result.itemsets|length ~ ' itemset' }}</p>
+          <p>{% if is_rule and result.rules %}{{ result.transaction_count }} transaksi · <span id="rule-count" aria-live="polite">{{ result.rules|length }} aturan</span>
+            {%- else %}{{ result.transaction_count }} transaksi · {{ result.rules|length ~ ' aturan' if is_rule else result.itemsets|length ~ ' itemset' }}{% endif %}</p>
         </div>
+        {% if is_rule and result.rules %}
+          <label>Cari aturan <input id="rule-search" type="search" placeholder="Nama item" aria-controls="association-rules"></label>
+        {% endif %}
       </div>
       {% if result.transaction_count == 0 %}
         <p class="table-footer">Belum ada transaksi untuk skenario ini.</p>
       {% else %}
         <div class="table-scroll" tabindex="0" role="region" aria-label="{{ title }}">
           {% if is_rule %}
-            <table>
+            <table id="association-rules">
               {{ table_head(['Antecedent (A)', '→', 'Consequent (B)', 'Support', 'Confidence', 'Lift']) }}
               <tbody>
                 {% for rule in result.rules %}
-                  <tr><th scope="row">{{ rule.antecedent|join(' + ') }}</th><td>→</td>
-                    <td>{{ rule.consequent|join(' + ') }}</td><td>{{ percent(rule.support) }}</td>
+                  <tr data-rule><th scope="row" data-rule-items>{{ rule.antecedent|join(' + ') }}</th><td>→</td>
+                    <td data-rule-items>{{ rule.consequent|join(' + ') }}</td><td>{{ percent(rule.support) }}</td>
                     <td>{{ percent(rule.confidence) }}</td><td>{{ rule.lift|metric_number }}</td></tr>
                 {% else %}
                   <tr><td colspan="6" class="empty">Tidak ada aturan yang memenuhi ambang ini.</td></tr>
                 {% endfor %}
+                {% if result.rules %}
+                  <tr id="rules-empty" hidden><td colspan="6" class="empty">Tidak ada aturan yang cocok dengan pencarian.</td></tr>
+                {% endif %}
               </tbody>
             </table>
           {% else %}
